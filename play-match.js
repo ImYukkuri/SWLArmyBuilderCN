@@ -436,6 +436,15 @@
         match.blue = value === "blue" ? "self" : "opponent";
         match.initialBlue = match.blue;
         break;
+      case "chooseSandboxColor": {
+        requireCondition(canScore && (value === "blue" || value === "red"), "当前无法设置玩家颜色。");
+        const blue = value === "blue" ? "self" : "opponent";
+        if (blue !== match.blue) {
+          match.blue = blue;
+          log(match, type, {player: "self", value});
+        }
+        break;
+      }
       case "terrain":
         requireCondition(isSetup, "当前不在赛前设置。");
         match.setup.terrain = String(value ?? "").trim();
@@ -518,8 +527,14 @@
         break;
       }
       case "setMission": {
-        requireCondition((isSetup && match.initialBlue && !match.bp) || (isPlaying && !match.bp), "当前无法手选任务卡。");
-        requireCondition(categories.includes(category) && (!id || catalog.hasBattleCard(category, id)), "无效的任务卡。");
+        const sandboxPlay = action.sandbox === true && canScore;
+        requireCondition(sandboxPlay || (!match.bp && ((isSetup && match.initialBlue) || isPlaying)), "当前无法手选任务卡。");
+        const available = sandboxPlay
+          ? (catalog.missionCardAvailable?.(match, category, player, id) ?? catalog.hasBattleCard(category, id))
+          : catalog.hasBattleCard(category, id);
+        requireCondition(categories.includes(category) && (!id || available), "无效的任务卡。");
+        const previous = category === "advantage" ? match.mission.advantage[player] : match.mission[category];
+        if (sandboxPlay && previous?.id === id) break;
         const card = id ? { id, player: null } : null;
         if (category === "advantage") {
           requireCondition(players.includes(player), "请选择优势卡所属玩家。");
@@ -527,6 +542,21 @@
         } else {
           match.mission[category] = card;
         }
+        let clearedScores = 0;
+        if (sandboxPlay && previous?.id !== card?.id && ["primary", "secondary"].includes(category)) {
+          for (const entry of match.scoreEvents) {
+            if (entry.category !== category || entry.reversed) continue;
+            entry.reversed = true;
+            entry.reversedAt = new Date().toISOString();
+            clearedScores++;
+          }
+          validTotals(match);
+          if (match.stage === "finished") {
+            match.stage = "playing";
+            match.result = null;
+          }
+        }
+        if (sandboxPlay) log(match, type, { category, player, card: id, clearedScores });
         break;
       }
       case "startGame":

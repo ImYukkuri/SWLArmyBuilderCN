@@ -82,7 +82,7 @@ test('play unit detail uses the builder attribute, rule and weapon components be
   const expected = await snapshot(page.locator('#army-units .roster-unit'));
   assert(expected.phases.length && expected.weapons.length);
   await page.locator('#roster-play').click();
-  await page.getByRole('button', {name: '跳过设置'}).click();
+  await page.locator('.home-action-secondary').click();
   await page.getByRole('button', {name: '我方军表', exact: true}).click();
   const unitArt = page.locator('#play-roster .unit-card-piece .roster-art');
   await unitArt.click();
@@ -138,7 +138,7 @@ for (const mobile of [true, false]) test(`${mobile ? 'mobile' : 'desktop'} play 
     }));
   });
   await page.locator('#roster-play').click();
-  await page.getByRole('button', {name: '跳过设置'}).click();
+  await page.locator('.home-action-secondary').click();
   await page.getByRole('button', {name: '我方军表', exact: true}).click();
   const row = page.locator('#play-roster .unit').nth(12);
   const unit = row.locator('.unit-card-piece');
@@ -204,7 +204,9 @@ test('narrow play panel keeps mission scoring, card details and restart accessib
   const page = await setup(t);
   await page.setViewportSize({width:320, height:740});
   await page.getByRole('button', {name: '对局助手', exact: true}).tap();
-  await page.getByRole('button', {name: '跳过设置'}).tap();
+  await page.locator('.home-action-secondary').tap();
+  await page.getByRole('checkbox', {name: '沙盒模式'}).uncheck();
+  assert.equal(await page.getByRole('group', {name: '选择我方颜色'}).isVisible(), false);
   const panel = page.locator('.match-panel');
   await panel.locator('.mission-left select').selectOption('deployment-14');
   await panel.locator('.mission-right select').selectOption('objective-15');
@@ -256,12 +258,123 @@ test('narrow play panel keeps mission scoring, card details and restart accessib
   assert.equal(await page.getByRole('button', {name: '开始设置流程'}).isVisible(), true);
 });
 
+test('opponent roster can be imported in place and sandbox mission replacement resets related scoring', async t => {
+  const page = await setup(t);
+  await page.evaluate(() => {
+    army.units = [{unitId: 'rebels-rebel-troopers', instanceId: uid(), upgrades: []}];
+  });
+  const opponent = await page.evaluate(() => {
+    const makeId = () => crypto.randomUUID();
+    const record = BuilderLibrary.create(2, '临场导入军表', data, makeId, new Date().toISOString());
+    record.army.units = [{unitId: 'empire-stormtroopers', instanceId: makeId(), upgrades: [
+      {upgradeId: 'gear-binoculars', instanceId: makeId(), slotIndex: 0}
+    ]}];
+    return JSON.stringify(record);
+  });
+  await page.locator('#roster-play').click();
+  await page.getByRole('button', {name: '沙盒模式 自由设定任务/优势卡/红蓝方'}).click();
+  assert.equal(await page.getByRole('checkbox', {name: '沙盒模式'}).isChecked(), true);
+
+  const panel = page.locator('.match-panel');
+  await panel.locator('.advantage-left .mission-replace-empty').click();
+  let choices = page.locator('[data-sandbox-mission] .sandbox-mission-choice');
+  assert(await choices.filter({hasText: '混乱命令'}).count() > 0);
+  assert(await choices.filter({hasText: '高级情报'}).count() > 0);
+  assert.equal(await choices.filter({hasText: '极端纪律'}).count(), 0);
+  await page.locator('[data-sandbox-mission]').getByRole('button', {name: '关闭'}).click();
+
+  await page.getByRole('button', {name: '对方军表', exact: true}).click();
+  const importPanel = page.locator('.opponent-roster-import');
+  assert.equal(await importPanel.isVisible(), true);
+  await importPanel.locator('summary').click();
+  await importPanel.locator('textarea').fill(opponent);
+  await importPanel.getByRole('button', {name: '导入对方军表'}).click();
+  await page.locator('#play-roster .unit').filter({hasText: '冲锋队'}).waitFor();
+
+  const effectsToggle = page.getByRole('checkbox', {name: '显示卡牌效果'});
+  assert.equal(await effectsToggle.isChecked(), false);
+  await effectsToggle.click();
+  await page.waitForFunction(() => document.querySelector('.roster-effects-toggle input').checked);
+  const upgrade = page.locator('#play-roster .upgrade-piece').first();
+  const effectOverlay = upgrade.locator('.upgrade-effect-overlay');
+  await effectOverlay.waitFor();
+  const [overlay, card] = await Promise.all([effectOverlay.boundingBox(), upgrade.locator('.roster-art').boundingBox()]);
+  assert(overlay.height <= card.height * .5 + 1);
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({width, height: 900});
+    const [effectBounds, cardBounds, pageWidth] = await Promise.all([
+      effectOverlay.boundingBox(), upgrade.locator('.roster-art').boundingBox(),
+      page.evaluate(() => document.documentElement.scrollWidth)
+    ]);
+    assert(effectBounds.height <= cardBounds.height * .5 + 1, width);
+    assert.equal(pageWidth, width);
+  }
+  await page.setViewportSize({width: 390, height: 844});
+  await effectOverlay.click();
+  const detail = page.locator('[data-detail-dialog]');
+  assert.equal(await detail.locator('h2').innerText(), '电子望远镜');
+  await detail.getByRole('button', {name: '关闭'}).click();
+
+  const states = upgrade.getByRole('group', {name: '升级卡状态'}).getByRole('button');
+  await states.nth(0).click();
+  assert.equal(await states.nth(1).getAttribute('aria-pressed'), 'true');
+  await states.nth(1).click();
+  assert.equal(await states.nth(0).getAttribute('aria-pressed'), 'true');
+  await states.nth(2).click();
+  assert.equal(await states.nth(2).getAttribute('aria-pressed'), 'true');
+  await states.nth(1).click();
+  assert.equal(await states.nth(1).getAttribute('aria-pressed'), 'true');
+
+  await page.getByRole('button', {name: '任务与计分', exact: true}).click();
+  await panel.locator('.advantage-right .mission-replace-empty').click();
+  choices = page.locator('[data-sandbox-mission] .sandbox-mission-choice');
+  assert(await choices.filter({hasText: '极端纪律'}).count() > 0);
+  assert.equal(await choices.filter({hasText: '混乱命令'}).count(), 0);
+  await page.locator('[data-sandbox-mission]').getByRole('button', {name: '关闭'}).click();
+  await panel.locator('.mission-left .mission-replace-empty').click();
+  const picker = page.locator('[data-sandbox-mission]');
+  await picker.getByRole('button', {name: '拦截信号', exact: true}).first().click();
+  const score = panel.locator('.mission-scoring');
+  const controlScore = score.getByRole('button', {name: '蓝方增加控制得分', exact: true});
+  await controlScore.click();
+  assert.equal(await score.locator('.mission-group-heading').first().locator('[data-color=blue]').innerText(), '1');
+  await panel.getByRole('button', {name: '蓝方指挥卡', exact: true}).click();
+  await page.locator('[data-command-picker] [data-action="chooseCommand"]').first().click();
+  assert.equal(await panel.locator('.command-left .command-back').isVisible(), true);
+  const colorPicker = page.getByRole('group', {name: '选择我方颜色'});
+  await colorPicker.getByRole('button', {name: '我方红色'}).click();
+  assert.equal(await score.locator('.mission-group-heading').first().locator('[data-color=red]').innerText(), '1');
+  assert.equal(await score.locator('.mission-group-heading').first().locator('[data-color=blue]').innerText(), '0');
+  assert.equal(await panel.locator('.command-right .command-back').isVisible(), true);
+  await page.getByRole('button', {name: '我方军表', exact: true}).click();
+  assert.equal(await page.locator('#play-roster > header small').innerText(), '红方');
+  assert.equal(await page.getByRole('button', {name: '红方 情报标记', exact: true}).count(), 5);
+  await page.reload();
+  await colorPicker.getByRole('button', {name: '我方红色', pressed: true}).waitFor();
+  assert.equal(await page.getByRole('checkbox', {name: '沙盒模式'}).isChecked(), true);
+  await colorPicker.getByRole('button', {name: '我方蓝色'}).click();
+  assert.equal(await score.locator('.mission-group-heading').first().locator('[data-color=blue]').innerText(), '1');
+
+  await panel.locator('.mission-left .mission-replace-overlay').click();
+  await picker.getByRole('button', {name: '突破', exact: true}).click();
+  assert.equal(await score.locator('.mission-group-heading').first().locator('[data-color=blue]').innerText(), '0');
+  const match = await page.evaluate(() => JSON.parse(sessionStorage.getItem('swl.play.session:' + new URL(location.href).searchParams.get('roster'))).match);
+  assert(match.scoreEvents.some(event => event.category === 'primary' && event.reversed));
+  assert.equal(match.tokens.filter(token => token.missionCategory === 'primary').length, 0);
+
+  await panel.locator('.advantage-right .mission-replace-empty').click();
+  choices = page.locator('[data-sandbox-mission] .sandbox-mission-choice');
+  assert.equal(await choices.filter({hasText: '混乱命令'}).count(), 0);
+  assert(await choices.filter({hasText: '极端纪律'}).count() > 0);
+  await picker.getByRole('button', {name: '关闭'}).click();
+});
+
 for (const mobile of [true, false]) test(`${mobile ? 'touch' : 'mouse'} moves play tokens above unit cards and back to the tray`, async t => {
   const page = await setup(t, mobile);
   if (!mobile) await page.setViewportSize({width: 1440, height: 1200});
   await page.evaluate(() => { army.units.splice(2); });
   await page.locator('#roster-play').click();
-  await page.getByRole('button', {name: '跳过设置'}).click();
+  await page.locator('.home-action-secondary').click();
   await page.getByRole('button', {name: '我方军表', exact: true}).click();
   const roster = page.locator('#play-roster');
   const tray = roster.locator('.token-tray');

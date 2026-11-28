@@ -29,6 +29,10 @@
     <header class="play-header">
       <a href="index.html" data-back>‹ 写表器</a>
       <h1 data-text="heading">对局助手</h1>
+      <label class="sandbox-toggle">
+        <input type="checkbox" data-action="setView" data-field="sandboxMode" data-checked="sandboxMode">
+        沙盒模式
+      </label>
       <p role="status" aria-live="polite">正在载入对局</p>
     </header>
     <div data-loaded hidden>
@@ -39,9 +43,9 @@
             <strong>开始设置流程</strong>
             <span>导入对手军表，确认玩家并组建任务</span>
           </button>
-          <button type="button" class="home-action home-action-secondary" data-action="startPlay">
-            <strong>跳过设置</strong>
-            <span>直接进入计分页</span>
+          <button type="button" class="home-action home-action-secondary" data-action="startSandbox">
+            <strong>沙盒模式</strong>
+            <span>自由设定任务/优势卡/红蓝方</span>
           </button>
         </div>
         <section class="home-records">
@@ -281,6 +285,15 @@
             <button type="button" data-action="saveMatch">存档</button>
             <button type="button" data-action="endGame">结束游戏</button>
           </div>
+        </div>
+
+        <div class="player-color-picker sandbox-color-picker" role="group" aria-label="选择我方颜色" data-show="sandboxMode">
+          <button type="button" data-action="chooseSandboxColor" data-value="blue" data-attr="aria-pressed=selfHasBlue">
+            <span class="color-icon color-icon-blue" aria-hidden="true">◆</span>我方蓝色
+          </button>
+          <button type="button" data-action="chooseSandboxColor" data-value="red" data-attr="aria-pressed=selfHasRed">
+            <span class="color-icon color-icon-red" aria-hidden="true">◆</span>我方红色
+          </button>
         </div>
 
         <section class="match-panel" aria-label="对局面板" data-attr="data-mirrored=mirrored">
@@ -561,7 +574,20 @@
             <input type="checkbox" data-action="setView" data-field="showUnitKeywords" data-checked="showUnitKeywords">
             显示单位词条
           </label>
+          <label class="roster-effects-toggle">
+            <input type="checkbox" data-action="setView" data-field="showUpgradeEffects" data-checked="showUpgradeEffects">
+            显示卡牌效果
+          </label>
         </header>
+        <details class="opponent-roster-import" data-show="rosterCanImport">
+          <summary>导入对方军表</summary>
+          <form data-action="opponent" data-clear>
+            <label>军表文件 <input type="file" name="file" accept=".json,application/json"></label>
+            <label>或粘贴 JSON／分享链接 <textarea name="input" rows="3"></textarea></label>
+            <button type="submit">导入对方军表</button>
+          </form>
+        </details>
+        <p class="opponent-roster-empty" data-show="rosterMissing">导入对方军表后会在这里显示单位和升级卡。</p>
         <div class="roster-token-panel" data-with="tokenPanel">
           <div class="roster-token-heading">
             <h3><span data-text="colorName"></span>标记</h3>
@@ -633,10 +659,11 @@
                     <div class="upgrade-piece" data-attr="data-state=visualState">
                       <button class="card-link roster-art" data-action="detail" data-args="card=card" data-attr="data-focus-key=focus aria-label=name">
                         <img data-src="image" data-show="image" alt="" loading="lazy"><b data-hide="image" data-text="name"></b>
+                        <span class="upgrade-effect-overlay" data-show="showEffectOverlay" data-prose="effectText"></span>
                       </button>
                       <div class="card-state-tabs" aria-label="升级卡状态" role="group">
                         <template data-each="stateOptions" data-key="value">
-                          <button data-action="upgradeStatus" data-args="player=player unit=unit id=id value=value correction=correction"
+                          <button data-action="upgradeStatus" data-args="player=player unit=unit id=id value=nextValue correction=correction"
                             data-text="label" data-attr="aria-pressed=active data-focus-key=focus"></button>
                         </template>
                       </div>
@@ -743,24 +770,46 @@
 
     <template id="play-mission-card">
       <h3 class="panel-label" data-text="name"></h3>
-      <button type="button" class="battle-preview" data-show="card" data-action="detail" data-args="card=card" data-attr="aria-label=previewLabel">
-        <span class="battle-face" data-attr="data-category=category data-card-id=card.id data-has-art=card.hasArt" data-with="card">
-          <span class="battle-template" data-show="image"><img data-src="image" alt=""></span>
-          <strong class="battle-title" data-show="showTitle" data-text="name"></strong>
-          <span class="battle-rules" data-show="paragraphs.length">
-            <template data-each="paragraphs">
-              <span class="battle-paragraph"><template data-each="parts"><span data-attr="data-emphasis=bold" data-prose="text"></span></template></span>
-            </template>
+      <div class="mission-card-shell" data-show="card">
+        <button type="button" class="battle-preview" data-action="detail" data-args="card=card" data-attr="aria-label=previewLabel">
+          <span class="battle-face" data-attr="data-category=category data-card-id=card.id data-has-art=card.hasArt" data-with="card">
+            <span class="battle-template" data-show="image"><img data-src="image" alt=""></span>
+            <strong class="battle-title" data-show="showTitle" data-text="name"></strong>
+            <span class="battle-rules" data-show="paragraphs.length">
+              <template data-each="paragraphs">
+                <span class="battle-paragraph"><template data-each="parts"><span data-attr="data-emphasis=bold" data-prose="text"></span></template></span>
+              </template>
+            </span>
+            <span class="battle-footer" data-show="footerImage"><img data-src="footerImage" alt=""></span>
+            <small class="battle-missing" data-show="missing" data-text="missing"></small>
           </span>
-          <span class="battle-footer" data-show="footerImage"><img data-src="footerImage" alt=""></span>
-          <small class="battle-missing" data-show="missing" data-text="missing"></small>
-        </span>
-      </button>
+        </button>
+        <button type="button" class="mission-replace-overlay" data-show="canReplaceMission"
+          data-action="openSandboxMission" data-args="category=category player=player">更换</button>
+      </div>
       <p class="empty-card" data-hide="card">未选择</p>
+      <button type="button" class="mission-replace-empty" data-show="canReplaceEmpty"
+        data-action="openSandboxMission" data-args="category=category player=player">更换卡牌</button>
       <select class="mission-picker" data-show="manual" data-action="setMission" data-args="category=category player=player" data-model="selected" data-attr="aria-label=name data-focus-key=key">
         <template data-each="options"><option data-attr="value=id" data-text="name"></option></template>
       </select>
     </template>
+
+    <dialog class="sandbox-mission-dialog" data-sandbox-mission aria-labelledby="sandbox-mission-title">
+      <header>
+        <h2 id="sandbox-mission-title" data-text="sandboxMission.title"></h2>
+        <button type="button" data-action="closeSandboxMission" aria-label="关闭">×</button>
+      </header>
+      <div class="sandbox-mission-grid" data-with="sandboxMission">
+        <template data-each="cards" data-key="key">
+          <button type="button" class="sandbox-mission-choice" data-action="selectSandboxMission"
+            data-args="id=id" data-attr="aria-label=name aria-pressed=selected title=name">
+            <img data-src="card.image" data-attr="alt=name data-category=category">
+            <span data-text="name"></span>
+          </button>
+        </template>
+      </div>
+    </dialog>
 
     <template id="play-mission-stepper">
       <div class="mission-stepper" data-hide="locked">

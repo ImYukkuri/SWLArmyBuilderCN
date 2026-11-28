@@ -7,7 +7,8 @@
   const base = new URL(url.searchParams.get("base") || "./", url);
   const initialView = () => ({
     page: "home", wizardStep: 1, tab: "match", selectedToken: null, scoreRound: "", scoreEditId: "",
-    importError: "", importWarnings: [], showUnitKeywords: false,
+    importError: "", importWarnings: [], showUnitKeywords: false, showUpgradeEffects: false,
+    sandboxMode: false, sandboxMission: null,
     dicePools: { self: { count: 0, faces: null }, opponent: { count: 0, faces: null } },
     deckDialog: null, pendingStartBP: false, commandDialog: null, priorityBusy: false
   });
@@ -274,10 +275,12 @@
     else nextURL.searchParams.set("view", ui.page);
     if (ui.page === "setup") nextURL.searchParams.set("step", String(ui.wizardStep));
     else nextURL.searchParams.delete("step");
+    if (ui.page === "score" && ui.sandboxMode) nextURL.searchParams.set("sandbox", "1");
+    else nextURL.searchParams.delete("sandbox");
     history.replaceState(null, "", nextURL);
   }
 
-  function selectMatch(entry, page = "") {
+  function selectMatch(entry, page = "", sandbox = !page && url.searchParams.get("sandbox") === "1") {
     currentId = entry?.id || null;
     const back = new URL("index.html", url);
     const snapshot = entry?.match.armies.self;
@@ -292,6 +295,7 @@
       const stage = entry.match.stage;
       if (requestedPage === "setup" && ["setup", "bp"].includes(stage)) ui.page = "setup";
       if (requestedPage === "score" && ["playing", "finished"].includes(stage)) ui.page = "score";
+      ui.sandboxMode = ui.page === "score" && sandbox;
       const requestedStep = Number(url.searchParams.get("step"));
       ui.wizardStep = Number.isInteger(requestedStep) && requestedStep >= 1 && requestedStep <= 4
         ? requestedStep : entry.match.bp ? 3 : 1;
@@ -355,15 +359,16 @@
       selectMatch(restored, page);
       return "已恢复对局。";
     }
-    if (type === "startSetup" || type === "startPlay") {
+    if (type === "startSetup" || type === "startSandbox") {
       const record = rosterRecord || currentEntry()?.match.armies.self;
       if (!record) throw new Error("请从写表器打开一份军表。");
       const createdAt = new Date().toISOString();
       const match = PlayMatch.create({ ...record, id: rosterId, army: BuilderLibrary.normalize(record.army) });
-      const action = type === "startSetup" ? { type: "beginSetup" } : { type: "skipSetup" };
+      const sandbox = type === "startSandbox";
+      const action = {type: sandbox ? "skipSetup" : "beginSetup"};
       const entry = { id: crypto.randomUUID(), createdAt, updatedAt: createdAt, match: PlayMatch.update(match, action, catalog) };
       setSession(entry);
-      selectMatch(entry, type === "startSetup" ? "setup" : "score");
+      selectMatch(entry, sandbox ? "score" : "setup", sandbox);
       return "";
     }
     if (type === "newMatch") {
@@ -437,7 +442,7 @@
     let message = "";
     let importWarnings = [];
     try {
-      if (["newMatch", "restoreMatch", "exportMatch", "deleteMatch", "startSetup", "startPlay"].includes(type)) {
+      if (["newMatch", "restoreMatch", "exportMatch", "deleteMatch", "startSetup", "startSandbox"].includes(type)) {
         message = await manageArchive(type, args);
         archive = PlayStore.read(localStorage, rosterId);
       } else if (type === "saveMatch" || type === "endGame") {
@@ -529,12 +534,39 @@
         ui.deckDialog = null;
         root.querySelector("[data-deck-dialog]").close();
         if (ui.pendingStartBP) await startMissionBuilding(matchId);
+      } else if (type === "chooseSandboxColor") {
+        if (!ui.sandboxMode) throw new Error("请先开启沙盒模式。");
+        await commit(args, matchId);
+      } else if (type === "openSandboxMission") {
+        const player = args.player || "self";
+        if (!ui.sandboxMode || !["primary", "secondary", "advantage"].includes(args.category) ||
+            (args.category === "advantage" && !PlayMatch.players.includes(player))) {
+          throw new Error("当前无法更换任务卡。");
+        }
+        ui.sandboxMission = {category: args.category, player};
+        render();
+        root.querySelector("[data-sandbox-mission]").showModal();
+        return;
+      } else if (type === "selectSandboxMission") {
+        const selection = ui.sandboxMission;
+        const match = currentEntry()?.match;
+        if (!ui.sandboxMode || !selection || !match ||
+            !catalog.missionCardAvailable(match, selection.category, selection.player, args.id)) {
+          throw new Error("这张任务卡当前不可用。");
+        }
+        await commit({ type: "setMission", ...selection, id: String(args.id), sandbox: true }, matchId);
+        ui.sandboxMission = null;
+        root.querySelector("[data-sandbox-mission]").close();
+      } else if (type === "closeSandboxMission") {
+        ui.sandboxMission = null;
+        root.querySelector("[data-sandbox-mission]").close();
       } else if (type === "tab") {
         if (ui.tab !== args.value) ui.selectedToken = null;
         ui.tab = args.value;
       } else if (type === "setView") {
         if (!Object.hasOwn(ui, args.field)) return;
         ui[args.field] = typeof ui[args.field] === "boolean" ? args.value === true : String(args.value ?? "");
+        if (args.field === "sandboxMode") savePageRoute();
       } else if (type === "selectToken") {
         const id = String(args.id);
         ui.selectedToken = ui.selectedToken === id ? null : id;
@@ -673,6 +705,12 @@
   function connect() {
     root.querySelector("[data-deck-dialog]").addEventListener("close", event => {
       if (!event.currentTarget.open) ui.deckDialog = null;
+    });
+    root.querySelector("[data-sandbox-mission]").addEventListener("close", () => {
+      if (ui.sandboxMission) {
+        ui.sandboxMission = null;
+        render();
+      }
     });
     root.addEventListener("click", event => {
       const button = event.target.closest("button[data-action]");

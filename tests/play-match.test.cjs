@@ -109,6 +109,41 @@ test("mission scoring isolates rounds and players, applies limits and replaces P
   assert.equal(match.tokens.length, 0);
 });
 
+test("sandbox mission replacement clears only the replaced task's score events and preserves other scores", () => {
+  const {record} = archiveFixture();
+  let match = apply(PlayMatch.create(record), "skipSetup");
+  const scoreItems = [{id: "control", name: "控制得分", points: 1, repeatable: true, globalOnce: false, poi: false}];
+  const scoring = {deployment: {scoreItems, tokens: [{name: "情报标记", quantity: 2}]}, secondary: {scoreItems: [], tokens: []}};
+  const missionCatalog = {
+    hasBattleCard: () => true,
+    missionCardAvailable: () => true,
+    missionScoring: (category, id) => id === "deployment-16" ? scoring.deployment
+      : category === "secondary" && id === "objective-13" ? scoring.secondary : undefined
+  };
+  match = PlayMatch.update(match, {type: "setMission", category: "primary", id: "deployment-16"}, missionCatalog);
+  match = PlayMatch.update(match, {type: "setMission", category: "secondary", id: "objective-13"}, missionCatalog);
+  match = PlayMatch.update(match, {type: "missionScore", category: "primary", id: "control", player: "self", value: 1}, missionCatalog);
+  match = PlayMatch.update(match, {type: "score", player: "opponent", category: "other", value: 3}, missionCatalog);
+
+  match = PlayMatch.update(match, {
+    type: "setMission", category: "primary", id: "deployment-13", sandbox: true
+  }, missionCatalog);
+
+  assert.deepEqual(PlayMatch.totals(match), {self: 0, opponent: 3});
+  assert.deepEqual(match.scoreEvents.map(({category, reversed, reversedAt}) => ({category, reversed, hasReversedAt: !!reversedAt})), [
+    {category: "primary", reversed: true, hasReversedAt: true},
+    {category: "other", reversed: false, hasReversedAt: false}
+  ]);
+  assert.equal(match.tokens.filter(token => token.missionCategory === "primary").length, 0);
+  const regularMatch = structuredClone(match);
+  regularMatch.scoreEvents.push({id: 9, player: "self", category: "secondary", points: 2, cardId: "objective-13",
+    itemId: "defeat", round: 1, phase: "command", note: "击败目标", createdAt: new Date().toISOString(), reversed: false});
+  const normalReplacement = PlayMatch.update(regularMatch, {
+    type: "setMission", category: "secondary", id: "objective-14"
+  }, missionCatalog);
+  assert.equal(normalReplacement.scoreEvents.find(entry => entry.id === 9).reversed, false);
+});
+
 test("terrain generation draws distinct halves, rotates them independently and preserves the saved layout", () => {
   const {storage, record} = archiveFixture();
   const setup = apply(PlayMatch.create(record), "beginSetup");
@@ -218,6 +253,14 @@ test("six-step mission construction follows the selected blue side and consumes 
   match = update(match, { type: "finishSetup" });
   assert.equal(match.stage, "playing");
   assert.equal(PlayMatch.canBPMove(match, "primary"), false);
+  const sandbox = update(match, {type: "chooseSandboxColor", value: "red"});
+  assert.equal(sandbox.blue, "opponent");
+  assert.deepEqual(sandbox.mission, match.mission);
+  assert.deepEqual(sandbox.bp, match.bp);
+  const replacement = record.army.deck.primary.find(id => id !== sandbox.mission.primary.id);
+  const replaced = update(sandbox, {type: "setMission", category: "primary", id: replacement, sandbox: true});
+  assert.equal(replaced.mission.primary.id, replacement);
+  assert.deepEqual(replaced.bp, match.bp);
 
   let depleted = update(afterOpen, { type: "modifyMission", value: "advantage" });
   depleted = update(depleted, { type: "modifyMission", value: "opponentAdvantage" });

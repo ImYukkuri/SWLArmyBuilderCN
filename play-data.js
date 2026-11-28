@@ -1,5 +1,6 @@
 window.PlayData = (() => {
   const nameOf = (name, fallback = "") => typeof name === "string" ? name : name?.zh || name?.en || fallback;
+  const textValue = value => Array.isArray(value) ? value.filter(Boolean).join("\n") : typeof value === "string" ? value : "";
   const phases = { command: "命令阶段", activation_start: "激活阶段开始", activation: "激活阶段", end_round: "结束阶段" };
   const phaseSteps = {
     command: ["选择、暗置并翻开指挥卡", "结算指挥卡，由牌点较少的一方决定谁获得优先权",
@@ -74,6 +75,12 @@ window.PlayData = (() => {
     }
     const asset = path => path ? new URL(path, base).href : "";
     const findBattleCard = (category, id) => pools[category]?.find(card => String(card.id) === String(id));
+    const missionCardAvailable = (match, category, player, id) => {
+      const card = findBattleCard(category, id);
+      if (!card) return false;
+      const army = match.armies[category === "advantage" ? player : "self"]?.army;
+      return !army || BuilderLibrary.deckCardAvailable(card, army, data);
+    };
     const commandsById = new Map(data.defs.commands.map(card => [String(card.id), card]));
     const commandCard = (match, player, slot) => commandsById.get(String(match.armies[player]?.army.commandIds[slot]));
     function resolveUnit(instance, army, resolved) {
@@ -103,7 +110,7 @@ window.PlayData = (() => {
       }
       const paragraphs = battleParagraphs(card.rules || "");
       return {
-        ...card, paragraphs, detailLabel: "查看" + card.name + "详情",
+        ...card, category, paragraphs, detailLabel: "查看" + card.name + "详情",
         hasArt: !!card.image, footerImage: category === "advantage" && paragraphs.length ? card.image : "",
         showTitle: !card.image || (category !== "advantage" && paragraphs.length > 0)
       };
@@ -121,7 +128,7 @@ window.PlayData = (() => {
       });
     }
 
-    function upgradeView(match, player, instance, choice, unit, resolved) {
+    function upgradeView(match, player, instance, choice, unit, resolved, showEffects = false) {
       const id = String(choice.instanceId);
       const key = PlayMatch.cardKey(player, id);
       const base = Object.hasOwn(resolved.upgrades, choice.upgradeId) ? resolved.upgrades[choice.upgradeId] : undefined;
@@ -140,15 +147,19 @@ window.PlayData = (() => {
       });
       const unavailable = state === "removed" || state === "expended";
       const visualState = unavailable ? "removed" : state;
+      const nextSwitchState = state === "ready" ? "exhausted" : state === "exhausted" ? "ready" : "";
       const stateOptions = ["ready", "exhausted", "removed"].map(value => ({
         ...selected(value), label: { ready: "就绪", exhausted: "横置", removed: "移除" }[value],
-        active: visualState === value, correction: unavailable
+        active: visualState === value,
+        nextValue: value === "removed" || unavailable ? value : visualState === value ? nextSwitchState : value,
+        correction: unavailable
       }));
       const faceOptions = dual ? PlayMatch.upgradeFaces.map(value => ({
         ...selected(value), label: faceLabels[value], active: face === value, focus: focus + value
       })) : [];
       const details = printed => printed && {printed, resolved};
-      const card = cardView(upgrade, choice.upgradeId, {sharedDetail: details(upgrade)});
+      const effectText = textValue(upgrade.description?.zh) || textValue(upgrade.description?.en);
+      const card = cardView(upgrade, choice.upgradeId, {sharedDetail: details(upgrade), effectText});
       if (dual) {
         const faces = face === "back" ? ["back", "front"] : PlayMatch.upgradeFaces;
         card.pages = faces.map(value => {
@@ -159,6 +170,7 @@ window.PlayData = (() => {
       const activeCards = unavailable ? [] : dual && face === "both" ? PlayMatch.upgradeFaces.map(display) : [upgrade];
       return {
         view: { ...card, id, card, player, unit: String(instance.instanceId), visualState,
+          showEffectOverlay: showEffects && !!effectText,
           stateOptions, faceOptions, faceLabel: dual ? faceLabels[face] : "", focus },
         activeCards
       };
@@ -223,6 +235,7 @@ window.PlayData = (() => {
     function activityView(match) {
       const actions = {
         startBP: "开始任务构建", modifyMission: "调整任务", setRound: "跳转回合",
+        chooseSandboxColor: "设置我方颜色", setMission: "更换任务卡",
         advance: "推进阶段", retreat: "返回阶段", finish: "结束对局", score: "记录得分", amendScore: "修改得分",
         undoScore: "撤销得分", unitStatus: "单位状态", upgradeStatus: "升级卡状态", upgradeFace: "切换卡面",
         revealCommands: "翻开指挥卡", command: "管理指挥卡", addToken: "添加标记", editToken: "修改标记",
@@ -243,6 +256,8 @@ window.PlayData = (() => {
         else if (before || after) detail = tokenLabel(after || before);
         else if (score) detail = "记录 #" + score.id + " · " + labels[score.category] + " · " + score.points + " VP";
         else if (type === "modifyMission") detail = bpMoves[value];
+        else if (type === "chooseSandboxColor") detail = value === "blue" ? "蓝方" : "红方";
+        else if (type === "setMission") detail = nameOf(findBattleCard(entry.category, entry.card)?.name, entry.card);
         else if (type === "startBP") detail = "先翻" + labels[entry.category];
         else if (type === "unitStatus") detail = [entry.unit, unitStates[value]].filter(Boolean).join(" · ");
         else if (type === "upgradeStatus" || type === "upgradeFace") detail = [entry.unit, entry.card, upgradeStates[value] || faceLabels[value]].join(" · ");
@@ -257,7 +272,7 @@ window.PlayData = (() => {
       });
     }
 
-    function rosterView(match, player, selectedToken) {
+    function rosterView(match, player, selectedToken, showEffects = false) {
       const record = match.armies[player];
       const identity = { player, sideName: playerNames[player], color: player === match.blue ? "blue" : "red",
         colorName: sideName(match, player) };
@@ -266,7 +281,8 @@ window.PlayData = (() => {
       const freeTokens = owned.filter(token => !token.unit || token.player !== player)
         .map(token => tokenView(match, token, selectedToken));
       const tokenPanel = {...identity, freeTokens, selectedToken: selection && tokenView(match, selection, selectedToken)};
-      if (!record) return { ...identity, name: "未导入军表", units: [], reminders: [], tokenPanel };
+      if (!record) return { ...identity, name: "未导入军表", rosterMissing: true,
+        rosterCanImport: player === "opponent", units: [], reminders: [], tokenPanel };
       const resolved = RulesCore.resolveArmyData(record.army, data);
       const reminders = [];
       const units = record.army.units.map((instance, index) => {
@@ -278,7 +294,7 @@ window.PlayData = (() => {
         const unitName = nameOf(unit?.name, instance.unitId);
         const sourceName = record.army.units.some(other => other !== instance && other.unitId === instance.unitId)
           ? unitName + " #" + (index + 1) : unitName;
-        const upgrades = instance.upgrades.map(choice => upgradeView(match, player, instance, choice, unit, resolved));
+        const upgrades = instance.upgrades.map(choice => upgradeView(match, player, instance, choice, unit, resolved, showEffects));
         const equipped = upgrades.flatMap(upgrade => upgrade.activeCards.filter(Boolean)
           .map(card => ({card, choiceId: upgrade.view.id})));
         const army = record.army;
@@ -411,7 +427,7 @@ window.PlayData = (() => {
       });
     }
 
-    function missionFields(match, manual) {
+    function missionFields(match, manual, canReplace) {
       const fields = [
         { category: "primary", name: labels.primary, choice: match.mission.primary },
         { category: "secondary", name: labels.secondary, choice: match.mission.secondary },
@@ -426,8 +442,22 @@ window.PlayData = (() => {
           .map(card => ({ id: card.id, name: nameOf(card.name, card.id) }))] : [];
         const card = battleCard(field.category, field.choice);
         return { ...field, key: "mission-" + (field.player || field.category), card,
-          previewLabel: card?.detailLabel, selected, options, manual };
+          previewLabel: card?.detailLabel, selected, options, manual, canReplaceMission: canReplace,
+          canReplaceEmpty: canReplace && !card };
       });
+    }
+
+    function sandboxMissionView(match, selection) {
+      const {category, player} = selection;
+      const current = category === "advantage" ? match.mission.advantage[player] : match.mission[category];
+      const cards = pools[category]
+        .filter(card => missionCardAvailable(match, category, player, card.id))
+        .map(source => {
+          const card = battleCard(category, {id: String(source.id)});
+          return {id: String(source.id), category, player, key: "sandbox-" + category + "-" + source.id,
+            name: card.name, selected: String(current?.id) === String(source.id), card};
+        });
+      return {category, player, title: "更换" + (category === "advantage" ? sideName(match, player) + labels.advantage : labels[category]), cards};
     }
 
     function taskDeckView(match, { player, pending, readOnly }) {
@@ -535,7 +565,7 @@ window.PlayData = (() => {
       const scoreOpen = !!match && !setupOpen && !homeOpen && (playing || finished);
       const wizardStep = Math.min(4, Math.max(1, Number(ui.wizardStep) || 1));
       const rosterOpen = ui.tab !== "match" && scoreOpen;
-      const rosters = PlayMatch.players.map(player => rosterView(match, player, ui.selectedToken));
+      const rosters = PlayMatch.players.map(player => rosterView(match, player, ui.selectedToken, ui.showUpgradeEffects));
       const roster = rosterOpen ? rosters.find(side => side.player === ui.tab) : null;
       const losses = PlayMatch.defeatedPoints(match, (player, unit) =>
         rosters.find(side => side.player === player).units.find(row => row.id === String(unit.instanceId))?.points);
@@ -548,6 +578,7 @@ window.PlayData = (() => {
       if (roster) {
         roster.killPoints = killPoints(roster.player);
         roster.showUnitKeywords = ui.showUnitKeywords;
+        roster.showUpgradeEffects = ui.showUpgradeEffects;
         for (const unit of roster.units) unit.showUnitKeywords = ui.showUnitKeywords;
         roster.tokenPanel.tokenSuggestions = tokenSuggestions(match).map(suggestion => ({...suggestion, owner: roster.player}));
         const selected = roster.tokenPanel.selectedToken;
@@ -560,7 +591,8 @@ window.PlayData = (() => {
       }
       const trackScores = Array.from({ length: PlayMatch.victoryTarget + 1 }, (_, score) => score);
       trackScores.push(...[...new Set(Object.values(totals).filter(score => score > PlayMatch.victoryTarget))].sort((a, b) => a - b));
-      const mission = missionFields(match, manual);
+      const canReplaceMission = !!ui.sandboxMode && scoreOpen;
+      const mission = missionFields(match, manual && !canReplaceMission, canReplaceMission);
       const missionByCategory = Object.fromEntries(mission.map(field => [field.category + ":" + (field.player || ""), field]));
       const missingDeckPlayer = PlayMatch.hasBattleDeck(match, "opponent", catalog) ? "self" : "opponent";
       const sideLabel = player => player === "self" ? "己方" : "对手";
@@ -600,8 +632,8 @@ window.PlayData = (() => {
         playerColorOpponent: match.initialBlue ? match.blue === "opponent" ? "蓝" : "红" : "",
         playerColorSelfValue: match.initialBlue ? match.blue === "self" ? "blue" : "red" : "unconfirmed",
         playerColorOpponentValue: match.initialBlue ? match.blue === "opponent" ? "blue" : "red" : "unconfirmed",
-        selfHasBlue: !!match.initialBlue && match.blue === "self",
-        selfHasRed: !!match.initialBlue && match.blue === "opponent",
+        selfHasBlue: (scoreOpen || !!match.initialBlue) && blue === "self",
+        selfHasRed: (scoreOpen || !!match.initialBlue) && blue === "opponent",
         canChoosePlayerColor: stage === "setup" && !bp,
         canImportOpponent: stage === "setup" && !bp,
         bpBoardOpen: !!bp || match.missionMode === "manual",
@@ -610,6 +642,8 @@ window.PlayData = (() => {
         terrainLayout,
         terrainButtonLabel: terrainLayout.length ? "重新生成地形参考" : "生成地形参考",
         opponentName: match.armies.opponent?.name, importError: ui.importError,
+        sandboxMode: !!ui.sandboxMode,
+        sandboxMission: ui.sandboxMission ? sandboxMissionView(match, ui.sandboxMission) : null,
         importWarnings: (ui.importWarnings || []).map(message => ({message})),
         bpTurn: bpTurn === "self" ? "我方" : "对方",
         bpTurnColor: bp ? (bpTurn === blue ? "蓝方" : "红方") : "",
@@ -706,6 +740,7 @@ window.PlayData = (() => {
         return nameOf(commandCard(match, player, slot)?.name, id);
       },
       commandCard,
+      missionCardAvailable,
       prose: text => RuleIcons.prose(text, data.defs),
       isDualUpgrade: (army, id) => UpgradeFaces.isDual(RulesCore.resolveArmyData(army, data).upgrades[id]),
       hasBattleCard: (category, id) => !!findBattleCard(category, id),
