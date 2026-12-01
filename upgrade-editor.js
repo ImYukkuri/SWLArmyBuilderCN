@@ -28,6 +28,17 @@ function render(){
  const box=$('#fields');box.replaceChildren();const add=(name,v,fn,type)=>box.append(field(name,v,x=>{fn(x);changed()},type));add('英文名',printed.name.en,v=>printed.name.en=v);add('中文名',printed.name.zh,v=>printed.name.zh=v);
  shared.append(selectField('用途',draft.usage,[['unit_upgrade','单位升级'],['counterpart','伙伴升级槽'],['campaign','战役资料']],v=>{draft.usage=v;changed()}));
  shared.append(slotFields());
+ const usageMode = selectField('使用方式', printed.usageMode, [
+  ['', '按卡文识别'], ['normal', '正常'], ['exhaust', '横置'], ['expend', '一次性']
+ ], value => {
+  if (value) printed.usageMode = value;
+  else delete printed.usageMode;
+  changed();
+ });
+ const usageSelect = usageMode.querySelector('select');
+ usageSelect.id = 'upgrade-usage-mode';
+ usageSelect.disabled = busy;
+ box.append(usageMode);
  box.append(actionFields(printed));
  add('中文卡文（每行一段）',printed.description.zh.join('\n'),v=>printed.description.zh=v.split('\n'),'textarea');add('英文卡文（每行一段）',printed.description.en.join('\n'),v=>printed.description.en=v.split('\n'),'textarea');add('人工备注',draft.review.notes,v=>draft.review.notes=v,'textarea');box.append(selectField('校对状态',draft.review.status,[['needs_review','待校对'],['reviewed','已校对']],v=>{draft.review.status=v;changed()}));
  const terms=el('details');terms.append(el('summary','词条、武器与显示要求'),EditorCommon.objectFields({keywords:printed.keywords,requirementsText:draft.requirementsText},defs,changed));box.append(terms,EditorForms.weapons(printed.weapons,defs,changed,{variable:true}));
@@ -85,6 +96,7 @@ function updateActions(){
  $('#save').disabled=busy||!draft;$('#delete-upgrade').disabled=busy||!draft;$('#delete-upgrade').textContent=creating?'丢弃草稿':'删除升级卡';
  $('#image-upload').disabled=busy||!draft;$('#apply-json').disabled=busy||!draft;$('#raw-json').disabled=busy||!draft;$('#restore-deleted-upgrade').disabled=busy;
  const actions=$('.upgrade-action-fields');if(actions)actions.disabled=busy||!draft;
+ const usageSelect=$('#upgrade-usage-mode');if(usageSelect)usageSelect.disabled=busy||!draft;
 }
 function showDeletedNotice(){
  $('#deleted-upgrade-notice').hidden=!lastDeleted;

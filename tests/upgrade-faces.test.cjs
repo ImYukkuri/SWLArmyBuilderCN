@@ -58,6 +58,26 @@ test('action types belong to the printed face, including an unknown legacy back'
  assert.equal(UpgradeFaces.view(card,'back').actionTypes,undefined);
 });
 
+test('explicit usage modes override card text independently on each printed face',()=>{
+ const card=structuredClone(data.upgrades['e-11d-focused-fire']);
+ card.description.en=['{@icon.expend} this card'];
+ card.back.description.en=['{@icon.free-exhaust}'];
+ assert.equal(UpgradeFaces.usageMode(UpgradeFaces.view(card,'front')),'expend');
+ assert.equal(UpgradeFaces.usageMode(UpgradeFaces.view(card,'back')),'exhaust');
+
+ card.usageMode='normal';
+ assert.equal(UpgradeFaces.usageMode(UpgradeFaces.view(card,'front')),'normal');
+ assert.equal(UpgradeFaces.usageMode(UpgradeFaces.view(card,'back')),'exhaust');
+ card.back.usageMode='expend';
+ assert.deepEqual(UpgradeFaces.variants(card).map(UpgradeFaces.usageMode),['normal','expend']);
+ card.usageMode='exhaust';
+ assert.equal(UpgradeFaces.usageMode(UpgradeFaces.view(card,'front')),'exhaust');
+
+ assert.equal(UpgradeFaces.usageMode({description:{en:[],zh:['{@icon.exhaust} 此卡']}}),'exhaust');
+ assert.equal(UpgradeFaces.usageMode({description:{en:[],zh:['{@icon.expend} 这张卡']}}),'expend');
+ assert.equal(UpgradeFaces.usageMode({description:{en:['Ready this card']}}),'normal');
+});
+
 test('both mode exposes each printed weapon and keyword without losing instance identity',()=>{
  for(const c of cards.filter(UpgradeFaces.isDual)){
   const card={...UpgradeFaces.view(c,'both'),_unitId:'host',_choiceId:'choice'};

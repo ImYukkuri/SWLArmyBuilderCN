@@ -26,10 +26,13 @@ class UpgradeFacesTest(unittest.TestCase):
         before=store.read('upgrades');changed=copy.deepcopy(self.card)
         changed['back']['description']['zh']=['反面第一段','反面第二段'];changed['back']['name']['zh']='背面测试'
         changed['actionTypes']=['action'];changed['back']['actionTypes']=['free-exhaust']
+        changed['usageMode']='normal';changed['back']['usageMode']='expend'
         result=store.save('upgrades',changed,before['revision'])
         loaded=store.read('upgrades')['catalog']['cards'][0]
         self.assertEqual(loaded['actionTypes'],['action'])
         self.assertEqual(loaded['back']['actionTypes'],['free-exhaust'])
+        self.assertEqual(loaded['usageMode'],'normal')
+        self.assertEqual(loaded['back']['usageMode'],'expend')
         self.assertEqual(result['card']['description'],self.card['description'])
         self.assertEqual(store.read('upgrades')['catalog']['cards'][1],{'id':'sentinel','untouched':True})
         with self.assertRaises(FileExistsError):store.save('upgrades',self.card,before['revision'])
@@ -77,6 +80,16 @@ class UpgradeFacesTest(unittest.TestCase):
         for back in [None,{},dict(self.card['back'],points=100),dict(self.card['back'],keywords='x')]:
             bad=copy.deepcopy(self.card);bad['back']=back
             with self.subTest(back=back),self.assertRaises(ValueError):store.save('upgrades',bad,before)
+        self.assertEqual(store.read('upgrades')['revision'],before)
+
+    def test_invalid_usage_mode_never_writes(self):
+        before=store.read('upgrades')['revision']
+        for side in ('front','back'):
+            bad=copy.deepcopy(self.card)
+            printed=bad if side=='front' else bad['back']
+            printed['usageMode']='unknown'
+            with self.subTest(side=side),self.assertRaisesRegex(ValueError,'使用方式'):
+                store.save('upgrades',bad,before)
         self.assertEqual(store.read('upgrades')['revision'],before)
 
 

@@ -1,6 +1,6 @@
 /* A physical upgrade has one identity/cost and independent printed faces. */
 window.UpgradeFaces = (() => {
-  const fields = ['name', 'description', 'keywords', 'weapons', 'assets', 'actionTypes'];
+  const fields = ['name', 'description', 'keywords', 'weapons', 'assets', 'actionTypes', 'usageMode'];
   const isDual = card => card?.dualSided === true && !!card.back;
   const mode = face => ['front', 'back', 'both'].includes(face) ? face : 'front';
   const indexedCatalogs = new WeakSet();
@@ -16,6 +16,18 @@ window.UpgradeFaces = (() => {
   const variants = card => isDual(card) ? [view(card, 'front'), view(card, 'back')] : [card];
   // Keep each printed face intact, including weapon keywords and source labels.
   const visible = card => isDual(card) && card._face === 'both' ? variants(card) : [card];
+  function usageMode(card) {
+    if (['normal', 'exhaust', 'expend'].includes(card.usageMode)) return card.usageMode;
+
+    const text = value => (Array.isArray(value) ? value : [value]).filter(Boolean).join('\n');
+    const en = text(card.description?.en);
+    const zh = text(card.description?.zh);
+    if (/\{@icon\.expend\}\s*this\s*card/i.test(en) ||
+        (!en && /\{@icon\.expend\}\s*(?:此卡|这张卡)/.test(zh))) return 'expend';
+    if (/\{@icon\.exhaust\}\s*this\s*card/i.test(en) || /\{@icon\.free-exhaust\}/.test(en) ||
+        (!en && /\{@icon\.exhaust\}\s*(?:此卡|这张卡)/.test(zh))) return 'exhaust';
+    return 'normal';
+  }
   function index(cards) {
     const result = Object.fromEntries(cards.map(c => [c.id, c]));
     for (const card of cards) if (isDual(card) && card.back.legacyId && !result[card.back.legacyId]) {
@@ -57,5 +69,5 @@ window.UpgradeFaces = (() => {
     }
     return army;
   }
-  return {fields, isDual, mode, view, variants, visible, index, forCatalog, normalizeArmy};
+  return {fields, isDual, mode, view, variants, visible, usageMode, index, forCatalog, normalizeArmy};
 })();

@@ -72,6 +72,8 @@ def validate(kind,card):
     if not isinstance(card,dict)or not isinstance(card.get('id'),str)or not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,150}',card['id']):raise ValueError('记录 ID 无效')
     if kind=='upgrades':
         validate_action_types(card)
+        if card.get('usageMode') not in (None, 'normal', 'exhaust', 'expend'):
+            raise ValueError('升级卡使用方式必须为正常、横置或一次性')
         if 'affiliationIds' in card:
             known={str(a['id']) for a in json.loads((ROOT/'data/catalog-definitions.json').read_bytes()).get('affiliations',[])}
             values=card['affiliationIds']
@@ -104,7 +106,7 @@ def validate(kind,card):
             if any(k in back for k in ('points','slotIds','rules','restrictions','id','numericId','dualSided','back')):raise ValueError('费用、槽位、数字 ID 与选择规则由两面共用，不能写入背面')
             if back.get('legacyId') is not None and (not isinstance(back['legacyId'],str) or not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,150}',back['legacyId']) or back['legacyId']==card['id']):raise ValueError('背面旧 ID 无效')
             # Validate the printed face with the same schema and shared constraints.
-            face={**card,**{k:back.get(k) for k in ('name','description','keywords','weapons','assets','actionTypes')}}
+            face={**card,**{k:back.get(k) for k in ('name','description','keywords','weapons','assets','actionTypes','usageMode')}}
             face.pop('back',None);face.pop('dualSided',None)
             if not card.get('dualSided') and isinstance(face.get('name'),dict) and face['name'].get('en')=='':
                 face['name']={**face['name'],'en':'Unpublished face'}

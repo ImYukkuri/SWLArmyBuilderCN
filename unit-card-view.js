@@ -553,20 +553,12 @@ window.UnitCardView = (() => {
 
     function usageBadges(c) {
       const wrap = node("span", "usage-flags");
-      const raw = textParts(c.description?.en),
-        zh = textParts(c.description?.zh);
-      const one =
-        /\{@icon\.expend\}\s*this\s*card/i.test(raw) ||
-        (!raw && /\{@icon\.expend\}\s*(?:此卡|这张卡)/.test(zh));
-      const exhaust =
-        /\{@icon\.exhaust\}\s*this\s*card/i.test(raw) ||
-        (!raw && /\{@icon\.exhaust\}\s*(?:此卡|这张卡)/.test(zh)) ||
-        /\{@icon\.free-exhaust\}/.test(raw);
-      if (one) {
+      const mode = UpgradeFaces.usageMode(c);
+      if (mode === "expend") {
         const b = node("span", "usage-flag", "一次性");
         b.prepend(uiIcon("expend", "一次性消耗"));
         wrap.append(b);
-      } else if (exhaust) {
+      } else if (mode === "exhaust") {
         const b = node("span", "usage-flag", "可横置");
         b.prepend(uiIcon("exhaust", "横置使用"));
         wrap.append(b);
