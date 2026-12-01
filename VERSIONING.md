@@ -4,12 +4,12 @@
 
 日常工作只更新 `CHANGELOG.md` 的「未发布」部分；已发布版本与日期以更新日志为准。
 
-用户明确要求「上传代码／发布」时：
+用户明确要求「提交／上传代码／发布」时，按以下流程操作。
 
 1. 检查待上传差异，补齐面向用户的更新说明，不把临时实验、未完成内容写成已完成。
 2. 执行 `python tools/release.py prepare`。首次使用 0.8.0；之后有「新增」内容默认递增次版本，否则递增修订号。也可明确传 `--bump minor` 或 `--bump patch`。
 3. 脚本同步 package.json / package-lock.json、填写本地日期，并保留一个新的「未发布」区。较大功能如 0.8.0 → 0.9.0；修复如 0.8.0 → 0.8.1。1.0.0 由用户决定。
-4. 完成相关测试与 `npm run build`，执行 `python tools/release.py check`，再按用户要求提交和上传。GitHub Pages CI 同样检查版本记录。
+4. 完成相关测试与 `npm run build`，执行 `python tools/release.py check`，再提交并推送到远程仓库。GitHub Pages CI 同样检查版本记录。用户要求校验部署时，推送后核对本次提交的部署结果和线上页面。
 5. 上传失败后重试同一版。没有新的未发布内容时，不重复递增版本。
 
 ## 日志保留
@@ -18,4 +18,4 @@
 
 采用 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 的未发布区、日期和分类方式；参考 [Vite 的更新日志](https://github.com/vitejs/vite/blob/main/packages/vite/CHANGELOG.md) 将当前记录与旧记录分开查阅。这里只管理本仓库，不修改同级仓库。
 
-当前自动上传仍暂停。此流程只在用户明确要求上传时运行，不设置定时上传、自动提交或自动推送。
+此流程由用户明确提出的提交、上传或发布请求触发。
