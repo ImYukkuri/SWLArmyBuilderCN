@@ -292,6 +292,11 @@ window.BuilderModel = (() => {
     const count = army.units.filter((i) => i.unitId === unit.id).length;
     const cap = RulesCore.unitCapFor(unit, data.pkg, army.armyId);
     if (cap != null && count >= cap) return "已达到此单位的数量上限（" + cap + "）。";
+    for (const limit of data.pkg._v2?.unitLimits || []) {
+      const ids=limit.unitIds || [limit.unitId];
+      if (ids.includes(unit.id) && army.units.filter(i=>ids.includes(i.unitId)).length >= limit.max)
+        return '已达到'+(ids.length>1?'这组单位的合计':'此单位的')+'数量上限（'+limit.max+'）。';
+    }
     const limits = RulesCore.detachmentLimits(unit, army.units, data.units, {...data, armyId: army.armyId});
     if (limits.caps.some(cap => count + 1 > cap))
       return "需先加入符合任一条件的母单位，且不能超过其数量限制。";
@@ -320,7 +325,7 @@ window.BuilderModel = (() => {
     data = RulesCore.resolveArmyData(army,data);
     let draft = army;
     const unit = RulesCore.unitFor(draft.units.find(i => i.instanceId === instanceId),draft,data);
-    const children = data.pkg.unitRules?.[String(unit.upstream?.id)]?.requiredChildren ?? unit.rules?.requiredChildren ?? [];
+    const children = RulesCore.requiredChildren(unit,data.pkg);
     const requiredSources = new Set(children.filter(c => c.elementPropertyName === 'upgrades').map(c => String(c.id)));
     const wanted = [...new Set([...(unit.equipUpgradeIds || []),...Object.values(data.upgrades)
       .filter(c => requiredSources.has(String(c.upstream?.id))).map(c => c.id)])];

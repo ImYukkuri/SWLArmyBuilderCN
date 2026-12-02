@@ -98,9 +98,15 @@
     $('#summary').value = draft.summary;
     $('#full').value = draft.full;
     for (const input of document.querySelectorAll('#timing-options input')) input.checked = draft.timing.includes(input.value);
+    renderActionTypes();
     $('#history').replaceChildren();
     $('#keyword-history').open = false;
     renderPreview(); renderReferences(); controls();
+  }
+  function renderActionTypes() {
+    for (const input of $('#action-type-options').querySelectorAll('input')) {
+      input.checked = input.value ? draft.actionTypes?.includes(input.value) === true : draft.actionTypes == null;
+    }
   }
   function previewActions(text) {
     const fragment = document.createDocumentFragment(); let start = 0;
@@ -230,6 +236,21 @@
     };
     row.append(input, document.createTextNode(label));$('#timing-options').append(row);
   }
+  const actionOptions = $('#action-type-options');
+  for (const [value, label] of [...Object.entries(RuleIcons.ACTION_LABEL), ['', '待确认']]) {
+    const row = node('label'), input = node('input');
+    input.type = 'checkbox';
+    input.value = value;
+    row.append(input, document.createTextNode(label));
+    actionOptions.append(row);
+  }
+  actionOptions.onchange = ({target}) => {
+    if (!draft || busy) return;
+    draft.actionTypes = !target.value && target.checked ? null
+      : [...actionOptions.querySelectorAll('input:checked')].map(input => input.value).filter(Boolean);
+    renderActionTypes();
+    markDirty();
+  };
   for (const [id, update] of [
     ['name-zh', value => draft.name.zh = value], ['name-en', value => draft.name.en = value],
     ['keyword-id', value => { if (creating) draft.id = value.trim(); }],
@@ -252,7 +273,7 @@
   }
   $('#new-keyword').onclick = () => {
     if (!canLeave()) return;
-    draft = {id: '', name: {zh: '', en: ''}, summary: '', full: '', timing: [], status: 'needs_review'};
+    draft = {id: '', name: {zh: '', en: ''}, summary: '', full: '', timing: [], actionTypes: null, status: 'needs_review'};
     selected = null;creating = true;dirty = true;previewTab = 'summary';
     renderForm();renderList();status('填写名称和唯一 ID 后保存；新词条会进入卡牌编辑器的词条选项。');$('#name-zh').focus();
   };

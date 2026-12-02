@@ -1393,7 +1393,7 @@ dialog, .card-browser, .keyword-popover {
   color: #894c36;
 }
 
-.issue.unknown {
+.issue.unknown, .issue.warning {
   color: #766445;
 }
 

@@ -47,7 +47,7 @@ class ActionTypesTest(unittest.TestCase):
                     'force-barrier', 'clone-rex', 'aa5-heavy-laser']:
             with self.subTest(upgrade=key):
                 self.assertEqual(self.upgrades[key]['actionTypes'], [])
-        for key in ['charge', 'relentless', 'tactical', 'scout', 'noncombatant', 'reconfigure']:
+        for key in ['charge', 'relentless', 'tactical', 'scout', 'noncombatant', 'reconfigure', 'vaapad_mastery']:
             with self.subTest(keyword=key):
                 self.assertEqual(self.keywords[key]['actionTypes'], [])
         for card in self.upgrades.values():

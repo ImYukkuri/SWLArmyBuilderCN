@@ -555,16 +555,18 @@ class ValidateArmyTest(unittest.TestCase):
         codes = [i["code"] for i in report["issues"]]
         self.assertIn("unavailable_faction", codes)
 
-    def test_clan_conflict_via_unavailable_ids(self):
-        # Champion of the Watch lists 'clanWren' as unavailable; selecting Clan Wren must conflict.
+    def test_different_clan_helmets_only_warn_for_uncovered_units(self):
         army = {"mode": "standard", "armyId": 8, "pointsLimit": 1000, "units": [
+            {"instanceId": "leader", "unitId": "mercenary-clan-covert-the-armorer", "upgrades": []},
             {"instanceId": "u1", "unitId": "mercenary-creedless-mandalorian-warriors-corps", "upgrades": [
-                {"instanceId": "c1", "upgradeId": "champion-of-the-watch", "slotIndex": 6},
-                {"instanceId": "c2", "upgradeId": "clan-wren", "slotIndex": 6}]}],
+                {"instanceId": "c2", "upgradeId": "clan-wren", "slotIndex": 6}]},
+            {"instanceId": "u2", "unitId": "mercenary-creedless-mandalorian-warriors-corps", "upgrades": [
+                {"instanceId": "c3", "upgradeId": "children-of-the-watch", "slotIndex": 6}]}],
             "commandIds": [], "options": []}
         report = rules.validate_army(army)
-        codes = [i["code"] for i in report["issues"]]
-        self.assertIn("upgrade_conflict", codes)
+        self.assertNotEqual(report['status'], 'invalid', report['issues'])
+        issues = [i for i in report['issues'] if i['code']=='battle_force_affiliation']
+        self.assertEqual([(i['status'],i['instanceId']) for i in issues],[('warning','u1')])
 
     def test_replace_tier_counts_as_commander(self):
         # The Darksaber (Maul) has replaceTier 1: Maul (rank 6 Operative) counts as rank 1 Commander.

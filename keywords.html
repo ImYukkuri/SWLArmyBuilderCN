@@ -45,7 +45,8 @@
             <label>词条 ID<input id="keyword-id" pattern="[a-z0-9][a-z0-9_-]{0,150}" required spellcheck="false" autocomplete="off"><small id="id-hint">保存后固定，供单位和卡牌引用。</small></label>
             <label>校对状态<select id="review-status" data-no-combo="true"><option value="">未标记</option><option value="needs_review">待校对</option><option value="reviewed">已校对</option><option value="unresolved">未解析</option><option value="english_only">仅英文</option></select></label>
           </div>
-          <fieldset class="keyword-timings"><legend>触发时机 <small>可多选；留空为未分类</small></legend><div id="timing-options"></div></fieldset>
+          <fieldset class="keyword-options"><legend>触发时机 <small>可多选；留空为未分类</small></legend><div id="timing-options" class="keyword-checks"></div></fieldset>
+          <fieldset class="keyword-options"><legend>行动类型 <small>可多选，全部取消为无行动</small></legend><div id="action-type-options" class="keyword-checks"></div></fieldset>
           <div class="keyword-writing">
             <div class="keyword-text-fields">
               <label for="summary">简写规则 <small>点击词条时默认显示</small></label>

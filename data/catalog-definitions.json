@@ -3985,6 +3985,21 @@
       "summary": "此单位只能加入指定的战斗部队。",
       "full": "此单位只能加入特供关键词所指定的战斗部队。",
       "status": "needs_review"
+    },
+    {
+      "id": "vaapad_mastery",
+      "name": {
+        "zh": "瓦帕德精通",
+        "en": "Vaapad Mastery"
+      },
+      "summary": "攻击时，自己的每个伤害标记增加1白攻击骰，防御时每个伤害标记增加1白防御骰",
+      "full": "当一个带有瓦帕德精通关键词的单位攻击时，在掷骰前，为它其上的每点伤害增加1枚白色攻击骰，至多3枚。当一个带有瓦帕德精通关键词的单位防御时，在掷骰前，为它其上的每点伤害增加1枚白色防御骰，至多3枚。",
+      "actionTypes": [],
+      "timing": [
+        "attack",
+        "defense"
+      ],
+      "status": "needs_review"
     }
   ],
   "factions": [
@@ -5078,7 +5093,7 @@
       "id": 25,
       "name": {
         "en": "Helmet",
-        "zh": "头盔"
+        "zh": "氏族"
       },
       "kind": "category",
       "icon": null,

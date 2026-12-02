@@ -30,11 +30,13 @@
 | 22 | Imperial March | 帝国行军专用 | 暂无可确认的本地图标 |
 | 23 | Dug In | 掘壕专用 | 暂无可确认的本地图标 |
 | 24 | Doctrine | 学说 | 暂无可确认的本地图标 |
-| 25 | Helmet | 头盔 | 暂无可确认的本地图标 |
+| 25 | Helmet | 氏族 | 暂无可确认的本地图标 |
 | 26 | Hit the Dirt | 卧倒专用 | 暂无可确认的本地图标 |
 
 同一个单位有重复 ID 就表示多个独立槽位，不能去重。规范化后它们是多个
 `slots[]` 实例，不是把槽位 ID 当作卡牌特例。
+氏族槽排在单位原始 `upgradeSlots` 的首位。调整过顺序的单位提供 `legacySlotIndexMap`，
+用于在读取旧军表时把原槽位索引映射到版本 2 的索引。
 `{"id":18,"required":true}` 表示此槽必须配升级。
 条件解锁槽位单独放在 conditionalUpgradeSlots，upgradeId 指向上游升级名称对照；
 不会提前算入基础槽，更不会自动解锁。

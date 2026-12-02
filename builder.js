@@ -418,6 +418,7 @@ function render() {
   BuilderOverlays.preserveScroll(renderEditor);
 }
 function renderEditor() {
+  BattleForceV2.migrateSelection(army,data.pkg.battleForces?.[army.armyId]);
   data = RulesCore.resolveArmyData(army,data);
   UpgradeFaces.normalizeArmy(army, data);
   army.mode = BuilderLibrary.modeForPoints(army.pointsLimit);
@@ -435,10 +436,11 @@ function renderEditor() {
   renderBrowser();
   renderIssues(report);
   const bad = report.issues.filter((i) => i.status === "invalid").length;
+  const warnings = report.issues.filter((i) => i.status === "warning").length;
   const unknown = report.issues.filter((i) => i.status === "unknown").length;
   $("#issue-count").textContent = bad
     ? bad + " 项待调整"
-    : unknown
+    : warnings ? warnings + " 项提醒" : unknown
       ? "规则待核对"
       : "校验通过";
   $("#view-toggle").textContent =

@@ -2,11 +2,22 @@
 import copy,re
 
 def normalize_army_faces(army, upgrades, units):
-    """Return a copy with legacy back IDs mapped to one physical upgrade."""
+    """Return a copy with current slot indices and legacy back IDs resolved."""
     result=copy.deepcopy(army)
+    version=army.get('slotLayoutVersion')
+    old_slot_layout=not isinstance(version,(int,float)) or version<2
+    migrated_slots=False
     aliases={c['back']['legacyId']:c for c in upgrades.values()
              if c.get('dualSided') and c.get('back',{}).get('legacyId')}
     for inst in result.get('units',[]):
+        if old_slot_layout:
+            remap=(units.get(inst.get('unitId')) or {}).get('legacySlotIndexMap')
+            if isinstance(remap,list):
+                migrated_slots=True
+                for choice in inst.get('upgrades',[]):
+                    index=choice.get('slotIndex')
+                    if type(index) is int and 0<=index<len(remap):
+                        choice['slotIndex']=remap[index]
         for choice in inst.get('upgrades',[]):
             old=choice.get('upgradeId');card=aliases.get(old) or upgrades.get(old)
             if not card:continue
@@ -19,6 +30,7 @@ def normalize_army_faces(army, upgrades, units):
                     free=next((i for i,s in enumerate(sources) if s in card['slotIds'] and not any(c is not choice and c.get('slotIndex')==i for c in inst['upgrades'])),None)
                     if free is not None:choice['slotIndex']=free
             if card.get('dualSided'):choice['face']='back' if choice.get('face')=='back' else 'front'
+    if migrated_slots:result['slotLayoutVersion']=2
     return result
 
 def reference(term,definitions):

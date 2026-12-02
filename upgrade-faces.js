@@ -3,6 +3,7 @@ window.UpgradeFaces = (() => {
   const fields = ['name', 'description', 'keywords', 'weapons', 'assets', 'actionTypes', 'usageMode'];
   const isDual = card => card?.dualSided === true && !!card.back;
   const mode = face => ['front', 'back', 'both'].includes(face) ? face : 'front';
+  const slotLayoutVersion = 2;
   const indexedCatalogs = new WeakSet();
   function view(card, face = card?._face || 'front') {
     if (!isDual(card)) return card;
@@ -40,13 +41,29 @@ window.UpgradeFaces = (() => {
   // have changed. Only our own completed, frozen runtime catalogs are reusable.
   const forCatalog = cards => Object.isFrozen(cards) && indexedCatalogs.has(cards)
     ? cards : index(Object.values(cards));
-  // Migrate only recognized old back IDs. Never drop unknown selections.
   function normalizeArmy(army, data) {
+    const oldSlotLayout = (army.slotLayoutVersion ?? 0) < slotLayoutVersion;
+    let migratedSlots = false;
     for (const inst of army.units || []) {
       const aliases=data.unitIdAliases||{},seen=new Set();
       while(Object.hasOwn(aliases,inst.unitId)&&!seen.has(inst.unitId)) {
         seen.add(inst.unitId);inst.unitId=aliases[inst.unitId];
       }
+      const remap = oldSlotLayout && data.units?.[inst.unitId]?.legacySlotIndexMap;
+      if (Array.isArray(remap)) {
+        migratedSlots = true;
+        for (const choice of inst.upgrades || []) {
+          if (!Number.isInteger(choice.slotIndex)) continue;
+          const index = remap[choice.slotIndex];
+          if (Number.isInteger(index)) choice.slotIndex = index;
+        }
+      }
+    }
+    if (oldSlotLayout) {
+      // An empty roster can add units that already use the new order.
+      const grants = data.pkg?.battleForces?.[army.armyId]?.v2?.common?.unitGrants;
+      if (migratedSlots || Array.isArray(grants) && grants.some(grant => Array.isArray(data.units?.[grant?.unitId]?.legacySlotIndexMap)))
+        army.slotLayoutVersion = slotLayoutVersion;
     }
     for (const inst of army.units || []) for (const choice of inst.upgrades || []) {
       const card = data.upgrades[choice.upgradeId];
@@ -69,5 +86,5 @@ window.UpgradeFaces = (() => {
     }
     return army;
   }
-  return {fields, isDual, mode, view, variants, visible, usageMode, index, forCatalog, normalizeArmy};
+  return {fields, isDual, mode, view, variants, visible, usageMode, index, forCatalog, normalizeArmy, slotLayoutVersion};
 })();

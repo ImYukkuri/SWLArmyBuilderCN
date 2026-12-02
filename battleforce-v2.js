@@ -45,26 +45,52 @@
     if (!object(bf.v2, 'v2', ['parentFactionId', 'common', 'ruleGroups', 'selectionSchemes'])) return issues;
     const config = bf.v2;
     if (bf.status !== 'draft' && !Number.isSafeInteger(config.parentFactionId)) fail('v2.parentFactionId','需要所属势力 ID');
-    const scopeFields = ['textRules','textRulesZh','unitGrants','upgradeGrants','uniqueUpgradeIds','modifiers','entries','rankModifiers','unitLimits'];
+    const scopeFields = ['textRules','textRulesZh','unitGrants','upgradeGrants','uniqueUpgradeIds','modifiers','entries','rankModifiers','unitLimits',
+      'unitVariants','upgradeVariants','slotRestrictions','affiliationCoverageRanks','requiredChildOptions'];
     const condition = (node,path) => {
       if (!record(node)) {fail(path,'条件必须为对象');return;}
       if (node.all || node.any) {array(node.all || node.any,path).forEach((v,i)=>condition(v,path+'.'+i));return;}
       if(node.not){condition(node.not,path+'.not');return;}
-      if (!['unit.id','unit.rankId','unit.factionId','unit.unitCategoryId','unit.unitSubtypeId','unit.nameIdentityId',
+      if (!['unit.id','unit.rankId','unit.factionId','unit.unitTypeId','unit.unitCategoryId','unit.unitSubtypeId','unit.nameIdentityId',
         'unit.affiliationIds','unit.keywords'].includes(node.field) || !['eq','in','contains','gte','lte'].includes(node.op))
         fail(path,'不支持的匹配条件');
       if(node.field==='unit.id' && (node.op==='in' ? !Array.isArray(node.value) || node.value.some(v=>!validId(v)) : !validId(node.value)))
         fail(path,'请使用本地单位 ID');
     };
     const effectIds = new Set();
+    const variantIds = new Set();
     const scope = (group,path) => {
       texts(group,path);
+      if (own(group,'affiliationCoverageRanks') && array(group.affiliationCoverageRanks,path+'.affiliationCoverageRanks')
+        .some(rank => !Number.isSafeInteger(rank) || rank <= 0)) fail(path+'.affiliationCoverageRanks','需要有效军阶 ID');
+      if (own(group,'requiredChildOptions') && array(group.requiredChildOptions,path+'.requiredChildOptions')
+        .some(value => typeof value !== 'string' || !value.trim())) fail(path+'.requiredChildOptions','需要原卡必带子项的条件名');
+      for (const field of ['unitVariants','upgradeVariants']) if (own(group,field)) {
+        array(group[field],path+'.'+field).forEach((variant,i) => {
+          const at=path+'.'+field+'.'+i;
+          const fields=field==='unitVariants' ? ['id','sourceId'] : ['id','sourceId','condition','fromAction'];
+          if (!object(variant,at,fields)) return;
+          id(variant.id,at+'.id',variantIds);
+          if (!validId(variant.sourceId)) fail(at+'.sourceId','需要本地来源卡 ID');
+          if (variant.condition) condition(variant.condition,at+'.condition');
+          if (own(variant,'fromAction') && typeof variant.fromAction !== 'boolean') fail(at+'.fromAction','需要布尔值');
+        });
+      }
+      if (own(group,'slotRestrictions')) array(group.slotRestrictions,path+'.slotRestrictions').forEach((r,i)=>{
+        const at=path+'.slotRestrictions.'+i;
+        if (!object(r,at,['slotId','upgradeIds','message'])) return;
+        if (!Number.isSafeInteger(r.slotId) || r.slotId <= 0 ||
+            array(r.upgradeIds,at+'.upgradeIds').some(v=>!validId(v)) || typeof r.message !== 'string' || !r.message.trim())
+          fail(at,'需要槽位 ID、许可升级 ID 和提示文本');
+      });
       if(own(group,'uniqueUpgradeIds') && array(group.uniqueUpgradeIds,path+'.uniqueUpgradeIds').some(v=>!validId(v)))
         fail(path+'.uniqueUpgradeIds','请使用本地升级卡 ID');
       for (const [field,key] of [['unitGrants','unitId'],['upgradeGrants','upgradeId']]) if(own(group,field))
         array(group[field],path+'.'+field).forEach((r,i)=>{if(!record(r)||!validId(r[key])||Object.keys(r).some(k=>k!==key))fail(path+'.'+field+'.'+i,'必须关联本地卡牌 ID');});
       if(own(group,'unitLimits')) array(group.unitLimits,path+'.unitLimits').forEach((r,i)=>{
-        if(!record(r)||!validId(r.unitId)||!Number.isSafeInteger(r.min ?? 0)||!Number.isSafeInteger(r.max)||
+        const ids=r?.unitIds ?? [r?.unitId];
+        if(!record(r)||!Array.isArray(ids)||!ids.length||ids.some(v=>!validId(v))||new Set(ids).size!==ids.length||
+          (own(r,'unitId') && own(r,'unitIds')) || !Number.isSafeInteger(r.min ?? 0)||!Number.isSafeInteger(r.max)||
           (r.min ?? 0)<0||r.max<(r.min ?? 0))fail(path+'.unitLimits.'+i,'单位数量范围无效');
       });
       if(own(group,'rankModifiers')) array(group.rankModifiers,path+'.rankModifiers').forEach((r,i)=>{
@@ -80,10 +106,13 @@
       });
       if(own(group,'modifiers')) array(group.modifiers,path+'.modifiers').forEach((r,i)=>{
         const at=path+'.modifiers.'+i;
-        if(!object(r,at,['id','card','target','upgradeId','field','op','value','count','when','weaponFilter']))return;
+        if(!object(r,at,['id','card','target','upgradeId','upgradeFilter','field','op','value','count','when','weaponFilter']))return;
         id(r.id,at+'.id',effectIds);
         if(!['unit','upgrade'].includes(r.card)||!['set','add','remove'].includes(r.op))fail(at,'修改对象或操作无效');
-        if(r.card==='upgrade'&&!validId(r.upgradeId))fail(at,'升级修改需要本地升级 ID');
+        if(r.card==='upgrade'&& !r.upgradeFilter && !validId(r.upgradeId))fail(at,'升级修改需要本地升级 ID');
+        if(r.upgradeFilter && (r.card!=='upgrade'||r.upgradeId||r.field!=='points'||
+          !object(r.upgradeFilter,at+'.upgradeFilter',['slotId','unique'])||!Number.isSafeInteger(r.upgradeFilter.slotId)||
+          r.upgradeFilter.slotId<=0||typeof r.upgradeFilter.unique!=='boolean'))fail(at,'费用筛选需要有效槽位 ID 和独特性');
         if(r.card==='upgrade'&&r.target&&r.field!=='points')fail(at,'按宿主匹配的升级修改目前仅支持费用');
         if(r.card==='upgrade'&&r.when)fail(at,'升级修改暂不支持装备触发条件');
         if(r.target)condition(r.target,at+'.target');
@@ -100,6 +129,7 @@
         } else if(r.field==='upgradeSlots') {
           if(!['add','remove'].includes(r.op)||!Number.isSafeInteger(r.value)||!Number.isSafeInteger(r.count??1)||(r.count??1)<1)fail(at,'槽位修改无效');
         } else if(r.field==='rules.unique') {if(r.op!=='set'||typeof r.value!=='boolean')fail(at,'独特性需要布尔值');}
+        else if(r.field==='restrictions.condition' && r.card==='upgrade' && r.op==='set') condition(r.value,at+'.value');
         else if(['affiliationIds','rules.unavailableWith','rules.unavailableWithIds'].includes(r.field)) {
           if(r.op!=='set'||!Array.isArray(r.value))fail(at,'此字段只支持设为数组');
         } else fail(at,'不支持修改此属性');
@@ -111,8 +141,10 @@
     const ruleIds = new Set();
     array(config.ruleGroups, 'v2.ruleGroups').forEach((group, i) => {
       const path = 'v2.ruleGroups.' + i;
-      if (!object(group, path, ['id', 'name', ...scopeFields])) return;
+      if (!object(group, path, ['id', 'name', 'legacyOptionId', ...scopeFields])) return;
       id(group.id, path + '.id', ruleIds); name(group.name, path + '.name'); scope(group, path);
+      if (own(group,'legacyOptionId') && (typeof group.legacyOptionId !== 'string' || !group.legacyOptionId.trim()))
+        fail(path+'.legacyOptionId','旧选项 ID 必须为文本');
     });
     const schemeIds = new Set();
     array(config.selectionSchemes, 'v2.selectionSchemes').forEach((scheme, i) => {
@@ -165,6 +197,23 @@
     return structuredClone(value);
   }
 
+  function legacySelection(army,bf) {
+    if (!Array.isArray(army.options) || !army.options.length || bf?.v2?.selectionSchemes?.length !== 1 ||
+        !Array.isArray(bf.v2.ruleGroups)) return null;
+    const scheme=bf.v2.selectionSchemes[0];
+    const selected=bf.v2.ruleGroups.filter(g => g.legacyOptionId && army.options.includes(g.legacyOptionId)).map(g=>g.id);
+    if (!selected.length) return null;
+    return {battleForceId:Number(army.armyId),schemeId:scheme.id,groups:Object.fromEntries(scheme.groups.map(g=>
+      [g.id,g.ruleGroupIds.filter(id=>selected.includes(id))]))};
+  }
+  function migrateSelection(army,bf) {
+    const migrated=legacySelection(army,bf);
+    if (!migrated) return;
+    army.battleForceSelection ??= migrated;
+    const legacy=new Set(bf.v2.ruleGroups.map(g=>g.legacyOptionId).filter(Boolean));
+    army.options=army.options.filter(id=>!legacy.has(id));
+  }
+
   function selectionState(army, bf) {
     const issues = [], activeRuleGroupIds = [];
     const fail = (code, message) => issues.push({status: 'invalid', code, message, instanceId: null});
@@ -172,7 +221,7 @@
     if (configIssues.length) return {activeRuleGroupIds, issues: configIssues.map(i => ({...i, status: 'invalid', instanceId: null}))};
     const schemes = bf.v2.selectionSchemes;
     let value;
-    try {value = army.battleForceSelection == null ? null : normalizeSelection(army.battleForceSelection);}
+    try {value = army.battleForceSelection == null ? legacySelection(army,bf) : normalizeSelection(army.battleForceSelection);}
     catch (e) {fail('battle_force_selection', e.message); return {activeRuleGroupIds, issues};}
     if (value && value.battleForceId !== Number(army.armyId)) {
       fail('battle_force_selection', '规则选择属于其他战斗部队。'); return {activeRuleGroupIds, issues};
@@ -199,6 +248,7 @@
   function choose(army, bf, schemeId, groupId, ruleGroupIds) {
     if (!validId(groupId) || !Array.isArray(ruleGroupIds)) throw Error('规则组选择格式不正确。');
     const draft = structuredClone(army);
+    migrateSelection(draft,bf);
     const previous = draft.battleForceSelection;
     if (!previous || previous.battleForceId !== Number(army.armyId) || previous.schemeId !== schemeId)
       draft.battleForceSelection = {battleForceId: Number(army.armyId), schemeId, groups: {}};
@@ -229,5 +279,5 @@
     return {status: issues.some(i => i.status === 'invalid') ? 'invalid' : 'unknown', basePoints,
       effectivePoints: basePoints, rankCounts: {}, issues};
   }
-  return {validateDefinition, validatePackage, normalizeSelection, selectionState, choose, pendingReport};
+  return {validateDefinition, validatePackage, normalizeSelection, migrateSelection, selectionState, choose, pendingReport};
 });

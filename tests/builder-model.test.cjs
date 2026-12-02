@@ -775,6 +775,11 @@ test('multiple and chained grants are adjacent in printed order, independent of 
   assert.deepEqual(BuilderModel.slotOrder({upgrades:[]}, records.slice(0,2)), [0,1]);
 });
 
+test('Equip recognizes both the new and legacy clan slot names', () => {
+  for (const parameter of ['氏族', '头盔', 'Helmet'])
+    assert.deepEqual(RulesCore.equipSlotKeys({keywords:[{id:'equip',parameter}]},data.pkg), ['helmet']);
+});
+
 test('invalid legacy grant links preserve every slot once and cannot loop', () => {
   const records = [{key:'gear',addedBy:'b'}, {key:'training',addedBy:'a'},
     {key:'comms',addedBy:'missing'}, {key:'command',addedBy:'override'}, {key:'force',addedBy:'self'}];

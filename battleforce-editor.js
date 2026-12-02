@@ -7,17 +7,18 @@
   const timings={global:'全局',army_building:'组军',setup:'设置',deployment:'部署',command:'命令阶段',
     activation_start:'激活开始',activation:'激活',activation_end:'激活结束',action:'行动',movement:'移动',attack:'攻击',defense:'防御',end_round:'回合结束'};
   const targetFields=ConditionEditor.FIELDS.filter(([key])=>['unit.id','unit.rankId','unit.factionId',
-    'unit.unitCategoryId','unit.unitSubtypeId','unit.nameIdentityId','unit.affiliationIds','unit.keywords'].includes(key));
+    'unit.unitTypeId','unit.unitCategoryId','unit.unitSubtypeId','unit.nameIdentityId','unit.affiliationIds','unit.keywords'].includes(key));
   const tabs={base:'基础',common:'共通规则',groups:'规则组',schemes:'选择方案',preview:'预览'};
   const properties={points:'费用',rankId:'军阶',factionId:'势力',affiliationIds:'组织','rules.limit':'数量上限',
     'rules.unique':'独特升级',keywords:'单位／升级词条','weapons.keywords':'武器词条',upgradeSlots:'升级槽位',
-    'rules.unavailableWith':'互斥引用（旧格式）','rules.unavailableWithIds':'互斥引用'};
+    'rules.unavailableWith':'互斥引用（旧格式）','rules.unavailableWithIds':'互斥引用','restrictions.condition':'装备条件'};
   let pkg,defs,catalog,revision,definitionsRevision,selected,section='base',groupId,dirty=false,busy=false;
   let preview=null,dialogDirty=false;
   const folds=new Map();let renderedKey='';
   const force=()=>pkg?.battleForces[selected];
   const option=(value,label)=>({value,label});
   const table=k=>defs.editorOptions.table(k);
+  const parentFactions=()=>defs.armies.filter(army=>!army.parentName).map(army=>option(army.id,label(army)));
   const rankOptions=()=>[...defs.ranks].sort((a,b)=>a.order-b.order).map(r=>option(r.id,label(r)));
   const localUnits=()=>Object.values(catalog.units).filter(u=>u.usage!=='counterpart'&&!u.isCounterpart);
   const localUpgrades=()=>Object.values(catalog.upgrades);
@@ -81,7 +82,7 @@
     const issues=BattleForceV2.validatePackage(pkg).map(i=>i.path+'：'+i.message);
     for(const [id,bf] of Object.entries(pkg.battleForces).filter(([,b])=>b.engineVersion===2)){
       if(!bf.name?.trim()||!bf.nameZh?.trim())issues.push(id+'：请填写中英文部队名称');
-      if(!defs.factions.some(f=>f.id===bf.v2?.parentFactionId))issues.push(id+'：请选择所属势力');
+      if(!parentFactions().some(f=>f.value===bf.v2?.parentFactionId))issues.push(id+'：请选择所属势力');
       for(const [mode,m] of Object.entries(bf.modes||{})){
         const seen=new Set();for(const q of m.rankQuotas||[]){
           if(seen.has(q.rankId)||!defs.ranks.some(r=>r.id===q.rankId)||!Number.isSafeInteger(q.min)||!Number.isSafeInteger(q.max)||q.min<0||q.max<q.min)
@@ -90,11 +91,17 @@
         for(const c of m.combined||[])if(!c.tiers?.length||new Set(c.tiers).size!==c.tiers.length||!Number.isSafeInteger(c.maximum)||c.maximum<0)
           issues.push(id+' / '+mode+'：组合军阶上限无效');
       }
-      for(const scope of [bf.v2?.common,...(bf.v2?.ruleGroups||[])].filter(Boolean)){
-        for(const [field,key,source] of [['unitGrants','unitId',catalog.units],['upgradeGrants','upgradeId',catalog.upgrades],['unitLimits','unitId',catalog.units]])
-          for(const item of scope[field]||[])if(!source[item[key]])issues.push(id+'：卡牌不存在 '+item[key]);
-        for(const key of scope.uniqueUpgradeIds||[])if(!catalog.upgrades[key])issues.push(id+'：独特升级不存在 '+key);
-        for(const mod of scope.modifiers||[])if(mod.card==='upgrade'&&!catalog.upgrades[mod.upgradeId])issues.push(id+'：升级不存在 '+mod.upgradeId);
+      const scopes=[bf.v2?.common,...(bf.v2?.ruleGroups||[])].filter(Boolean);
+      const unitIds=new Set([...Object.keys(catalog.units),...scopes.flatMap(s=>(s.unitVariants||[]).map(v=>v.id))]);
+      const upgradeIds=new Set([...Object.keys(catalog.upgrades),...scopes.flatMap(s=>(s.upgradeVariants||[]).map(v=>v.id))]);
+      for(const scope of scopes){
+        for(const key of [...(scope.unitGrants||[]).map(v=>v.unitId),...(scope.unitLimits||[]).flatMap(v=>v.unitIds||[v.unitId])])
+          if(!unitIds.has(key))issues.push(id+'：单位不存在 '+key);
+        for(const key of [...(scope.upgradeGrants||[]).map(v=>v.upgradeId),...(scope.uniqueUpgradeIds||[]),
+          ...(scope.slotRestrictions||[]).flatMap(v=>v.upgradeIds),...(scope.modifiers||[]).map(m=>m.upgradeId).filter(Boolean)])
+          if(!upgradeIds.has(key))issues.push(id+'：升级不存在 '+key);
+        for(const [variants,source] of [[scope.unitVariants,catalog.units],[scope.upgradeVariants,catalog.upgrades]])
+          for(const v of variants||[])if(!source[v.sourceId]||source[v.id])issues.push(id+'：变体来源或 ID 无效 '+v.id);
       }
     }
     return [...new Set(issues)];
@@ -111,7 +118,7 @@
   }
   function base(box,bf){
     box.append(grid(field('部队中文名称',bf.nameZh,v=>bf.nameZh=v),field('部队英文名称',bf.name,v=>bf.name=v),
-      choice('所属势力',bf.v2.parentFactionId,table('factions'),v=>{bf.v2.parentFactionId=v;bf.parentFaction=(defs.armies.find(f=>f.id===v)||defs.factions.find(f=>f.id===v))?.name.en;}),
+      choice('所属势力',bf.v2.parentFactionId,parentFactions(),v=>{bf.v2.parentFactionId=v;bf.parentFaction=Number(selected)===v?null:defs.armies.find(f=>f.id===v)?.name.en;}),
       choice('开放状态',bf.status,[option('draft','草案 · 写表器不可选'),option('preview','测试开放'),option('active','正式开放')],v=>bf.status=v)),stableId(selected));
     for(const [mode,name] of [['standard','标准'],['recon','侦察']]){
       const fs=fold(name+'军阶配额',true),m=bf.modes?.[mode]||{rankQuotas:[],combined:[]};
@@ -150,8 +157,27 @@
       valuesPicker('额外许可升级',localUpgrades(),(scope.upgradeGrants||[]).map(x=>x.upgradeId),v=>scope.upgradeGrants=v.map(upgradeId=>({upgradeId}))),
       check('限制独特升级清单',Object.hasOwn(scope,'uniqueUpgradeIds'),v=>{if(v)scope.uniqueUpgradeIds=[];else delete scope.uniqueUpgradeIds;render();}));
     if(Object.hasOwn(scope,'uniqueUpgradeIds'))grants.append(valuesPicker('许可独特升级',localUpgrades(),scope.uniqueUpgradeIds,v=>scope.uniqueUpgradeIds=v));box.append(grants);
+    if (['affiliationCoverageRanks','requiredChildOptions','slotRestrictions','unitVariants','upgradeVariants'].some(key=>Object.hasOwn(scope,key))) {
+      const organization=fold('组织、槽位限制与衍生卡');
+      if(scope.affiliationCoverageRanks)organization.append(checks('组织覆盖来源军阶',rankOptions(),scope.affiliationCoverageRanks,v=>scope.affiliationCoverageRanks=v));
+      if(scope.requiredChildOptions)organization.append(lines('启用的必带子项条件',scope.requiredChildOptions,v=>scope.requiredChildOptions=v));
+      for(const rule of scope.slotRestrictions || [])organization.append(grid(
+        choice('限制槽位',rule.slotId,table('upgradeSlots'),v=>rule.slotId=v),
+        field('未获许可时的提示',rule.message,v=>rule.message=v),
+        valuesPicker('此槽位的许可升级',localUpgrades(),rule.upgradeIds,v=>rule.upgradeIds=v)));
+      for(const variant of scope.unitVariants || [])organization.append(row(stableId(variant.id),
+        choice('来源单位',variant.sourceId,table('units'),v=>variant.sourceId=v)));
+      for(const variant of scope.upgradeVariants || []) {
+        const entry=grid(stableId(variant.id),choice('免费副本来源',variant.sourceId,table('localUpgrades'),v=>variant.sourceId=v),
+          check('卡文从行动图标开始',variant.fromAction,v=>variant.fromAction=v));
+        condition(entry,variant,'condition','宿主条件');organization.append(entry);
+      }
+      box.append(organization);
+    }
     const limits=fold('数量限制与军阶调整');
-    (scope.unitLimits||[]).forEach((q,i)=>{const line=grid(choice('单位',q.unitId,table('units'),v=>q.unitId=v),
+    (scope.unitLimits||[]).forEach((q,i)=>{const line=grid(q.unitIds
+      ? valuesPicker('合计限量单位',[...localUnits(),...(scope.unitVariants||[]).map(v=>({...catalog.units[v.sourceId],id:v.id}))],q.unitIds,v=>q.unitIds=v)
+      : choice('单位',q.unitId,table('units'),v=>q.unitId=v),
       row(field('最低数量',q.min??0,v=>q.min=v,'number'),field('最高数量',q.max,v=>q.max=v,'number'),button('删除',()=>remove(scope.unitLimits,i))));line.classList.add('bfv-item');limits.append(line);});
     limits.append(button('＋ 单位数量限制',()=>{(scope.unitLimits||=[]).push({unitId:scope.unitGrants?.[0]?.unitId || localUnits()[0].id,min:0,max:1});changed();}));
     (scope.rankModifiers||[]).forEach((m,i)=>{const line=grid(choice('军阶',m.rankId,rankOptions(),v=>m.rankId=v),
@@ -167,25 +193,28 @@
       button('编辑词条',()=>entryDialog(scope,entry)),button('删除词条',()=>remove(scope.entries,i)))));
     entries.append(button('＋ 局部词条',()=>entryDialog(scope)));box.append(entries);
   }
-  function validProperties(m){return Object.entries(properties).filter(([key])=>key===m.field|| (m.card==='unit'?!['rules.unique','rules.unavailableWith','rules.unavailableWithIds'].includes(key):
-    ['points','rules.limit','rules.unique','keywords','weapons.keywords','rules.unavailableWith','rules.unavailableWithIds'].includes(key))).map(([value,label])=>option(value,label));}
-  function operations(field){if(['factionId','affiliationIds','rules.unique','rules.unavailableWith','rules.unavailableWithIds'].includes(field))return ['set'];
+  function validProperties(m){return Object.entries(properties).filter(([key])=>m.upgradeFilter ? key==='points' : key===m.field|| (m.card==='unit'?!['rules.unique','rules.unavailableWith','rules.unavailableWithIds','restrictions.condition'].includes(key):
+    ['points','rules.limit','rules.unique','keywords','weapons.keywords','rules.unavailableWith','rules.unavailableWithIds','restrictions.condition'].includes(key))).map(([value,label])=>option(value,label));}
+  function operations(field){if(['factionId','affiliationIds','rules.unique','rules.unavailableWith','rules.unavailableWithIds','restrictions.condition'].includes(field))return ['set'];
     if(field==='upgradeSlots')return ['add','remove'];if(field.includes('keywords'))return ['set','add','remove'];return ['set','add'];}
   function resetProperty(m,field){m.field=field;m.op=operations(field)[0];delete m.count;delete m.weaponFilter;
     if(m.card==='upgrade'&&field!=='points')delete m.target;
     m.value=field.includes('keywords')?{id:defs.keywords[0].id}:field==='rules.unique'?false:
       ['affiliationIds','rules.unavailableWith','rules.unavailableWithIds'].includes(field)?[]:
-      field==='rankId'?2:field==='factionId'?force().v2.parentFactionId:field==='upgradeSlots'?1:0;}
+      field==='rankId'?2:field==='factionId'?force().v2.parentFactionId:field==='upgradeSlots'?1:field==='restrictions.condition'?{all:[]}:0;}
   function modifier(box,scope,m,index){
     const fs=fold((m.card==='upgrade'?label(catalog.upgrades[m.upgradeId])||'升级卡':'单位')+' · '+(properties[m.field]||m.field)+' · '+({set:'设为',add:'增加',remove:'移除'}[m.op]||m.op));
     fs.dataset.modifierId=m.id;fs.append(stableId(m.id),grid(
-      choice('修改对象',m.card,[option('unit','单位'),option('upgrade','升级卡')],v=>{m.card=v;delete m.when;delete m.target;
+      choice('修改对象',m.card,[option('unit','单位'),option('upgrade','升级卡')],v=>{m.card=v;delete m.when;delete m.target;delete m.upgradeFilter;
         if(v==='upgrade')m.upgradeId=localUpgrades()[0].id;else delete m.upgradeId;resetProperty(m,'points');changed();}),
       choice('修改属性',m.field,validProperties(m),v=>{resetProperty(m,v);changed();})));
-    if(m.card==='upgrade')fs.append(choice('升级卡',m.upgradeId,table('localUpgrades'),v=>m.upgradeId=v));
+    if(m.upgradeFilter)fs.append(choice('升级槽位',m.upgradeFilter.slotId,table('upgradeSlots'),v=>m.upgradeFilter.slotId=v),
+      check('独特升级',m.upgradeFilter.unique,v=>m.upgradeFilter.unique=v));
+    else if(m.card==='upgrade')fs.append(choice('升级卡',m.upgradeId,table('localUpgrades'),v=>m.upgradeId=v));
     if(m.card==='unit'||m.field==='points')condition(fs,m,'target',m.card==='upgrade'?'宿主条件':'目标单位');
     fs.append(choice('修改方式',m.op,operations(m.field).map(v=>option(v,{set:'设为',add:'增加',remove:'移除'}[v])),v=>{m.op=v;changed();}));
-    if(m.field.includes('keywords'))fs.append(keywordForm(m.value));
+    if(m.field==='restrictions.condition')condition(fs,m,'value','装备条件');
+    else if(m.field.includes('keywords'))fs.append(keywordForm(m.value));
     else if(m.field==='rankId')fs.append(choice('军阶值',m.value,rankOptions(),v=>m.value=v));
     else if(m.field==='factionId')fs.append(choice('势力值',m.value,table('factions'),v=>m.value=v));
     else if(m.field==='affiliationIds')fs.append(checks('组织值',table('affiliations'),m.value,v=>m.value=v));
@@ -295,7 +324,8 @@
           p.groups[g.id]=a.includes(id)?a.filter(v=>v!==id):[...a,id];p.upgrades=[];render();},'bfv-chip');b.setAttribute('aria-pressed',String((p.groups[g.id]||[]).includes(id)));line.append(b);}box.append(line);}}
     const errors=problems();if(errors.length){box.append(el('p','先修正配置，再预览效果。'));return;}
     const draftPkg=copy(pkg);draftPkg.battleForces[selected].status='preview';
-    const source={...catalog,defs,pkg:draftPkg};const army={armyId:Number(selected),mode:p.mode,pointsLimit:p.mode==='recon'?600:1000,units:[],commandIds:[],options:[]};
+    const source={...catalog,defs,pkg:draftPkg};const army={armyId:Number(selected),mode:p.mode,pointsLimit:p.mode==='recon'?600:1000,
+      units:[],commandIds:[],options:[],slotLayoutVersion:UpgradeFaces.slotLayoutVersion};
     if(p.schemeId)army.battleForceSelection={battleForceId:Number(selected),schemeId:p.schemeId,groups:copy(p.groups)};
     let data=RulesCore.resolveArmyData(army,source);
     const allowed=Object.values(data.units).filter(u=>u._v2Allowed);
@@ -306,7 +336,7 @@
     const ranks=data.units[p.unitId]._v2Ranks||[data.units[p.unitId].rankId];if(!ranks.includes(p.rankId))p.rankId=ranks[0];
     box.append(control('加入军阶',p.rankId,rankOptions().filter(r=>ranks.includes(r.value)),v=>{p.rankId=v;p.upgrades=[];}));
     army.units=[{instanceId:'editor-preview',unitId:p.unitId,rankId:p.rankId,upgrades:copy(p.upgrades)}];data=RulesCore.resolveArmyData(army,source);
-    const unit=RulesCore.unitFor(army.units[0],army,data),original=catalog.units[p.unitId];
+    const unit=RulesCore.unitFor(army.units[0],army,data),original=catalog.units[unit.runtimeVariant?.sourceId || p.unitId];
     const slots=RulesCore.slotListFor(data.pkg,unit,army.units[0],data.upgrades,army.armyId);
     const equipment=fold('测试装备',true);
     slots.forEach((slot,index)=>{const selected=p.upgrades.find(c=>c.slotIndex===index);const name=label({name:pkg.slots.find(s=>s.id===slot.key)?.name})||slot.key;

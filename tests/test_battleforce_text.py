@@ -24,15 +24,18 @@ class BattleForceTextTest(unittest.TestCase):
 
     def test_rule_text_and_option_text_save_keep_machine_configuration(self):
         path=self.root/'data/slot-rules.json';before=path.read_bytes();pkg=json.loads(before)
-        original=copy.deepcopy(pkg['battleForces']['26']['mandalorian'])
-        pkg['battleForces']['26']['textRulesZh']=['校订规则一','校订规则二']
-        pkg['battleForces']['26']['unitLimitsText']=['载具最多 1 个']
-        pkg['battleForces']['26']['options'][0]['text']='校订自定义规则'
+        force=pkg['battleForces']['26'];original=copy.deepcopy(force['v2'])
+        force['textRulesZh']=['校订规则一','校订规则二']
+        force['v2']['common']['textRulesZh']=force['textRulesZh']
+        force['unitLimitsText']=['载具最多 1 个']
+        force['v2']['ruleGroups'][0]['textRulesZh']=['校订自定义规则']
         result=server.commit_rules(pkg,server.digest(before))
         saved=json.loads(path.read_bytes())['battleForces']['26']
-        self.assertEqual(saved['mandalorian'],original)
+        self.assertEqual(saved['v2']['selectionSchemes'],original['selectionSchemes'])
+        self.assertEqual(saved['v2']['ruleGroups'][0]['modifiers'],original['ruleGroups'][0]['modifiers'])
+        self.assertEqual(saved['v2']['ruleGroups'][1:],original['ruleGroups'][1:])
         self.assertEqual(saved['textRulesZh'],['校订规则一','校订规则二'])
-        self.assertEqual(saved['options'][0]['text'],'校订自定义规则')
+        self.assertEqual(saved['v2']['ruleGroups'][0]['textRulesZh'],['校订自定义规则'])
         self.assertEqual((self.root/'history/slot-rules'/result['snapshot']).read_bytes(),before)
         pkg['battleForces']['26']['unitLimitsText']='not an array'
         with self.assertRaises(ValueError):server.commit_rules(pkg,result['revision'])

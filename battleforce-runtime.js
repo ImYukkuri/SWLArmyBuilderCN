@@ -1,5 +1,4 @@
-/* V2 effective catalogs. All effects start from the source catalog; no in-place
- * edits, generated card identities, or per-battle-force executable branches. */
+/* V2 effective catalogs. Effects and optional card variants start from the source catalog. */
 (function (root) {
   const cache = new WeakMap();
   const compiledCache = new WeakMap();
@@ -9,6 +8,9 @@
   const match = (unit, target, data) => !target || RulesCore.evaluate(target, RulesCore.unitContext(unit,data.pkg), data.pkg.predicates || {}) === true;
   const active = (army, data) => data.pkg.battleForces?.[army.armyId]?.engineVersion === 2 &&
     ['active', 'preview'].includes(data.pkg.battleForces[army.armyId].status);
+  const matchesUpgrade = (effect, card) => effect.upgradeFilter
+    ? (card.slotIds || []).includes(effect.upgradeFilter.slotId) && !!card.rules?.unique === effect.upgradeFilter.unique
+    : effect.upgradeId === card.id;
 
   function addKeywordSource(keyword, source) {
     const sources = keyword._battleForceSources ||= [];
@@ -120,24 +122,59 @@
     const entrySources = new Map(scopes.flatMap(g => (g.entries || []).map(e => [e.id, scopeSources.get(g)])));
     const localEntries = new Map(entries.filter(e => e?.id).map(e =>
       [`bf:${armyId}:${e.id}`, e]));
-    const unitIds = new Set(scopes.flatMap(g => (g.unitGrants || []).map(r => r.unitId)));
+    const unitVariants = scopes.flatMap(g => g.unitVariants || []);
+    const upgradeVariants = scopes.flatMap(g => g.upgradeVariants || []);
+    const unitIds = new Set([...scopes.flatMap(g => (g.unitGrants || []).map(r => r.unitId)), ...unitVariants.map(v=>v.id)]);
     const upgradeIds = new Set(scopes.flatMap(g => (g.upgradeGrants || []).map(r => r.upgradeId)));
     const pkg = {...source.pkg, battleForces:{...source.pkg.battleForces, [armyId]:clone(bf)}};
     const context = {armyId, parentFactionId:bf.v2.parentFactionId,
       modifiers, entries, unitLimits:clone(scopes.flatMap(g => g.unitLimits || [])),
       uniqueUpgradeIds:scopes.some(g => g.uniqueUpgradeIds) ? scopes.flatMap(g => g.uniqueUpgradeIds || []) : null};
+    if (unitVariants.length || upgradeVariants.length) context.variantIds=[...unitVariants,...upgradeVariants].map(v=>v.id);
+    for (const field of ['slotRestrictions','affiliationCoverageRanks','requiredChildOptions'])
+      if (scopes.some(scope=>Object.hasOwn(scope,field))) context[field]=clone(scopes.flatMap(scope=>scope[field] || []));
     pkg._v2 = {...context,issues,instances:{}};
     const data = {...source, pkg, units:{}, upgrades:{}};
     Object.defineProperty(data, '_source', {value:source});
     const checkRef = (id, table, what) => {
       if (!table[id]) issues.push({status:'invalid',code:'battle_force_reference',instanceId:null,message:what+'不存在：'+id});
     };
-    for (const id of unitIds) checkRef(id, source.units, '单位');
-    for (const id of upgradeIds) checkRef(id, source.upgrades, '升级卡');
-    for (const id of context.uniqueUpgradeIds || []) checkRef(id, source.upgrades, '独特升级卡');
-    for (const m of modifiers) if (m.card === 'upgrade') checkRef(m.upgradeId, source.upgrades, '升级卡');
-    for (const [id, raw] of Object.entries(source.upgrades)) {
-      const card = apply(clone(raw), modifiers.filter(m => m.card === 'upgrade' && m.upgradeId === id && !m.target), issues);
+    const rawUnits={...source.units}, rawUpgrades={...source.upgrades};
+    for (const [kind,variants,input,catalog] of [['unit',unitVariants,source.units,rawUnits],['upgrade',upgradeVariants,source.upgrades,rawUpgrades]]) {
+      for (const variant of variants) {
+        checkRef(variant.sourceId,input,'来源卡');
+        const original=input[variant.sourceId];
+        if (!original || catalog[variant.id]) {
+          if(original) issues.push({status:'invalid',code:'battle_force_reference',instanceId:null,message:'卡牌变体 ID 已存在：'+variant.id});
+          continue;
+        }
+        const card=clone(original);
+        card.id=variant.id;
+        card.runtimeVariant={sourceId:original.id,kind};
+        card._v2Variant=true;
+        if (kind==='upgrade') {
+          card.variantLabel='规则组 · 免费独特副本';
+          card.upstream={collection:'local',id:card.id};
+          card.selectionGroup=card.id;
+          if (variant.condition) card.restrictions={condition:clone(variant.condition)};
+          if (variant.fromAction) for (const language of ['en','zh']) {
+            const text=(card.description?.[language] || []).join(' '), start=text.indexOf('{@icon.action}');
+            if (start>=0) card.description[language]=[text.slice(start)];
+          }
+          card.rules={slotTypes:[...card.slotIds], unique:true, uniqueScope:'card', limit:1, locallyUnique:true};
+          card.points=0;
+        }
+        catalog[card.id]=card;
+      }
+    }
+    for (const id of unitIds) checkRef(id, rawUnits, '单位');
+    for (const id of upgradeIds) checkRef(id, rawUpgrades, '升级卡');
+    for (const id of context.uniqueUpgradeIds || []) checkRef(id, rawUpgrades, '独特升级卡');
+    for (const rule of context.slotRestrictions || []) for (const id of rule.upgradeIds) checkRef(id,rawUpgrades,'升级卡');
+    for (const limit of context.unitLimits) for (const id of limit.unitIds || [limit.unitId]) checkRef(id,rawUnits,'单位');
+    for (const m of modifiers) if (m.card === 'upgrade' && m.upgradeId) checkRef(m.upgradeId, rawUpgrades, '升级卡');
+    for (const [id, raw] of Object.entries(rawUpgrades)) {
+      const card = apply(clone(raw), modifiers.filter(m => m.card === 'upgrade' && matchesUpgrade(m,raw) && !m.target), issues);
       card._v2ArmyGrant = upgradeIds.has(id);
       data.upgrades[id] = card;
     }
@@ -194,7 +231,7 @@
       if (inst) card._v2InstanceId = inst.instanceId;
       return card;
     }
-    for (const [id, raw] of Object.entries(source.units)) {
+    for (const [id, raw] of Object.entries(rawUnits)) {
       identities.set(id,identityUnit(raw));data.units[id] = makeUnit(raw);
     }
     for (const mode of Object.values(pkg.battleForces[armyId].modes || {})) {
@@ -209,7 +246,7 @@
     // Only owned objects are frozen; pkg/defs also contain source references.
     freezeCatalog(context);freezeCatalog(issues);freezeCatalog(pkg.battleForces[armyId]);
     for (const identity of identities.values()) freezeCatalog(identity);
-    const result = {definition:bf,data,context,issues,makeUnit};
+    const result = {definition:bf,data,context,issues,makeUnit,rawUnits};
     bucket.entries.set(key,result);
     if (bucket.entries.size > 8) bucket.entries.delete(bucket.entries.keys().next().value);
     return result;
@@ -220,8 +257,8 @@
     const context = {...compiled.context,issues,instances:{}};
     const data = {...compiled.data,pkg:{...compiled.data.pkg,_v2:context}};
     Object.defineProperty(data,'_source',{value:source});
-    for (const inst of army.units || []) if (source.units[inst.unitId])
-      context.instances[inst.instanceId] = compiled.makeUnit(source.units[inst.unitId],inst,data,issues);
+    for (const inst of army.units || []) if (Object.hasOwn(compiled.rawUnits,inst.unitId))
+      context.instances[inst.instanceId] = compiled.makeUnit(compiled.rawUnits[inst.unitId],inst,data,issues);
     return data;
   }
 
@@ -250,7 +287,7 @@
   function candidate(unit, rankId) {return unit._v2Ranks ? {...unit,rankId} : unit;}
   function upgradePoints(card, host, data) {
     const effects = (data.pkg._v2?.modifiers || []).filter(m => m.card === 'upgrade' &&
-      m.upgradeId === card.id && m.field === 'points' && (!m.target || host && match(host,m.target,data)));
+      m.field === 'points' && matchesUpgrade(m,card) && (!m.target || host && match(host,m.target,data)));
     if (!effects.some(m => m.target)) return card.points || 0;
     const source = data._source?.upgrades[card.id] || card;
     return apply({points:source.points || 0},effects,[]).points;
@@ -271,6 +308,16 @@
   // that equipment's grants disappear on the next pass. No reassignment to spare slots.
   function reconfigure(before, after, input) {
     const oldData = resolve(before,input), draft = clone(after), removed = [];
+    const nextData = resolve(draft,input);
+    const active = new Set(nextData.pkg._v2?.variantIds || []);
+    const revoked = new Set((oldData.pkg._v2?.variantIds || []).filter(id=>!active.has(id)));
+    const keep = (id,card) => {
+      if (!revoked.has(id)) return true;
+      removed.push(card?.name?.zh || card?.name?.en || id);
+      return false;
+    };
+    draft.units=draft.units.filter(inst=>keep(inst.unitId,oldData.units[inst.unitId]));
+    for (const inst of draft.units) inst.upgrades=(inst.upgrades || []).filter(ch=>keep(ch.upgradeId,oldData.upgrades[ch.upgradeId]));
     const slots = (inst, army, data) => RulesCore.slotListFor(data.pkg,unitFor(inst,army,data),inst,data.upgrades,army.armyId);
     const identities = list => {
       const seen = new Map();return list.map(s => {

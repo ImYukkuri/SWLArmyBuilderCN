@@ -164,11 +164,10 @@ test('index reuse requires matching catalog and definitions; mutable and unrecog
   assert(current.UpgradeFaces.forCatalog(unknown)['changed-back']);
 });
 
-test('release parity: Equip defaults, Kallus slot grants, Dug In, Imperial March, Mandalorian options and invalid rosters',differential,()=>{
+test('release parity: Equip defaults, Kallus slot grants, Dug In, Imperial March and invalid rosters',differential,()=>{
   const data=structuredClone(source);
-  for(const [armyId,id,options] of [[4,'republic-clone-commandos',[]],[4,'republic-bad-batch-gar',[]],
-    [22,'mercenary-creedless-mandalorian-warriors-corps',[]],[26,'mercenary-creedless-mandalorian-warriors-corps',['veterans','toolsOfTrade']]]){
-    assert(data.units[id],id);const army={...blank(armyId),options};
+  for(const id of ['republic-clone-commandos','republic-bad-batch-gar']){
+    assert(data.units[id],id);const army=blank(4);
     const result=current.BuilderModel.addUnit(army,data,id,ids());
     assert.deepEqual(plain(result),plain(old.BuilderModel.addUnit(army,data,id,ids())));assert(result.ok,result.reason);
     compareRuntime(result.draft,data,'defaults '+id);

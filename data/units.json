@@ -10137,7 +10137,7 @@
           "value": 1
         },
         {
-          "id": "pending_vaapad_mastery"
+          "id": "vaapad_mastery"
         }
       ],
       "weapons": [
@@ -17049,13 +17049,13 @@
       },
       "points": 75,
       "upgradeSlots": [
+        25,
         24,
         10,
         2,
         2,
         12,
-        3,
-        25
+        3
       ],
       "stats": {
         "models": 1,
@@ -17203,19 +17203,19 @@
             "id": 22595,
             "with": "Clan Kryze",
             "elementPropertyName": "upgrades",
-            "upgradeIndex": 6
+            "upgradeIndex": 0
           },
           {
             "id": 22596,
             "with": "Clan Wren",
             "elementPropertyName": "upgrades",
-            "upgradeIndex": 6
+            "upgradeIndex": 0
           },
           {
             "id": 22598,
             "with": "Clan Saxon",
             "elementPropertyName": "upgrades",
-            "upgradeIndex": 6
+            "upgradeIndex": 0
           }
         ],
         "unlimited": true
@@ -17236,6 +17236,15 @@
       "equipSlotIds": [
         "doctrine",
         "armament"
+      ],
+      "legacySlotIndexMap": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        0
       ]
     },
     {
@@ -17251,14 +17260,14 @@
       },
       "points": 90,
       "upgradeSlots": [
+        25,
         24,
         9,
         10,
         2,
         2,
         12,
-        3,
-        25
+        3
       ],
       "stats": {
         "models": 1,
@@ -17377,19 +17386,19 @@
             "id": 22595,
             "with": "Clan Kryze",
             "elementPropertyName": "upgrades",
-            "upgradeIndex": 7
+            "upgradeIndex": 0
           },
           {
             "id": 22596,
             "with": "Clan Wren",
             "elementPropertyName": "upgrades",
-            "upgradeIndex": 7
+            "upgradeIndex": 0
           },
           {
             "id": 22598,
             "with": "Clan Saxon",
             "elementPropertyName": "upgrades",
-            "upgradeIndex": 7
+            "upgradeIndex": 0
           }
         ],
         "unlimited": true
@@ -17410,6 +17419,16 @@
       "equipSlotIds": [
         "doctrine",
         "armament"
+      ],
+      "legacySlotIndexMap": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        0
       ]
     },
     {
@@ -17425,11 +17444,11 @@
       },
       "points": 56,
       "upgradeSlots": [
+        25,
         4,
         1,
         10,
-        3,
-        25
+        3
       ],
       "stats": {
         "models": 5,
@@ -17520,19 +17539,19 @@
             "id": 22595,
             "with": "Clan Kryze",
             "elementPropertyName": "upgrades",
-            "upgradeIndex": 4
+            "upgradeIndex": 0
           },
           {
             "id": 22596,
             "with": "Clan Wren",
             "elementPropertyName": "upgrades",
-            "upgradeIndex": 4
+            "upgradeIndex": 0
           },
           {
             "id": 22598,
             "with": "Clan Saxon",
             "elementPropertyName": "upgrades",
-            "upgradeIndex": 4
+            "upgradeIndex": 0
           }
         ],
         "unlimited": true
@@ -17547,7 +17566,14 @@
       ],
       "unitCategoryId": "trooper",
       "unitSubtypeId": "mandalorian_trooper",
-      "nameIdentityId": "mandalorian-initiates"
+      "nameIdentityId": "mandalorian-initiates",
+      "legacySlotIndexMap": [
+        1,
+        2,
+        3,
+        4,
+        0
+      ]
     },
     {
       "id": "mercenary-creedless-mandalorian-warriors-corps",
@@ -17562,13 +17588,13 @@
       },
       "points": 64,
       "upgradeSlots": [
+        25,
         4,
         1,
         10,
         2,
         12,
-        3,
-        25
+        3
       ],
       "stats": {
         "models": 5,
@@ -17675,19 +17701,19 @@
             "id": 22595,
             "with": "Clan Kryze",
             "elementPropertyName": "upgrades",
-            "upgradeIndex": 6
+            "upgradeIndex": 0
           },
           {
             "id": 22596,
             "with": "Clan Wren",
             "elementPropertyName": "upgrades",
-            "upgradeIndex": 6
+            "upgradeIndex": 0
           },
           {
             "id": 22598,
             "with": "Clan Saxon",
             "elementPropertyName": "upgrades",
-            "upgradeIndex": 6
+            "upgradeIndex": 0
           }
         ],
         "unlimited": true
@@ -17702,7 +17728,16 @@
       ],
       "unitCategoryId": "trooper",
       "unitSubtypeId": "mandalorian_trooper",
-      "nameIdentityId": "mandalorian-warriors"
+      "nameIdentityId": "mandalorian-warriors",
+      "legacySlotIndexMap": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        0
+      ]
     },
     {
       "id": "mercenary-creedless-mandalorian-warriors-support",
@@ -17717,6 +17752,7 @@
       },
       "points": 55,
       "upgradeSlots": [
+        25,
         {
           "id": 4,
           "required": true
@@ -17724,8 +17760,7 @@
         1,
         10,
         2,
-        3,
-        25
+        3
       ],
       "stats": {
         "models": 4,
@@ -17845,19 +17880,19 @@
             "id": 22595,
             "with": "Clan Kryze",
             "elementPropertyName": "upgrades",
-            "upgradeIndex": 5
+            "upgradeIndex": 0
           },
           {
             "id": 22596,
             "with": "Clan Wren",
             "elementPropertyName": "upgrades",
-            "upgradeIndex": 5
+            "upgradeIndex": 0
           },
           {
             "id": 22598,
             "with": "Clan Saxon",
             "elementPropertyName": "upgrades",
-            "upgradeIndex": 5
+            "upgradeIndex": 0
           }
         ],
         "unlimited": true
@@ -17872,7 +17907,15 @@
       ],
       "unitCategoryId": "trooper",
       "unitSubtypeId": "mandalorian_trooper",
-      "nameIdentityId": "mandalorian-warriors"
+      "nameIdentityId": "mandalorian-warriors",
+      "legacySlotIndexMap": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        0
+      ]
     },
     {
       "id": "mercenary-ewoks-c3po-golden",

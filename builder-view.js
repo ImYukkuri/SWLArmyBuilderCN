@@ -494,15 +494,17 @@ function renderArmyOptions() {
       section.append(node('span','v2-trait-label',named(group.name)));
       const tags=node('div','army-option-tags');
       for(const id of group.ruleGroupIds) {
-        const rule=bf.v2.ruleGroups.find(g=>g.id===id),selected=army.battleForceSelection?.groups[group.id]?.includes(id);
+        const rule=bf.v2.ruleGroups.find(g=>g.id===id),chosen=army.battleForceSelection?.groups[group.id] || [];
+        const selected=chosen.includes(id);
         const button=node('button','army-option-tag',named(rule.name));button.type='button';
         button.dataset.optionId=id;button.setAttribute('aria-pressed',String(!!selected));
         button.title=(rule.textRulesZh || []).join('\n');
         button.onclick=()=>{
           try {
-            const draft=BattleForceV2.choose(army,bf,scheme.id,group.id,selected?[]:[id]);
+            const next=selected?chosen.filter(value=>value!==id):group.max===1?[id]:[...chosen,id];
+            const draft=BattleForceV2.choose(army,bf,scheme.id,group.id,next);
             const result=BattleForceRuntime.reconfigure(army,draft,data);army=result.draft;browser=null;
-            setStatus(result.removed.length?'已移除失效槽位中的升级：'+result.removed.join('、'):'');render();
+            setStatus(result.removed.length?'已移除失效的单位或升级：'+result.removed.join('、'):'');render();
           }catch(error){setStatus(error.message,true);}
         };
         const choice=node('span','army-option-choice'),info=node('button','army-option-info','ⓘ');

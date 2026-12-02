@@ -18,7 +18,7 @@ window.RuleIcons = (() => {
   const FALLBACK = {'rank-commander':'指挥官','rank-operative':'特工','rank-corps':'核心','rank-special-forces':'特种部队','rank-special':'特种部队','rank-support':'支援','rank-heavy':'重型',heavy:'重型',
     'slot-personnel':'人员','slot-gear':'装备','slot-grenade':'手雷','slot-grenades':'手雷','slot-heavy':'重武器','slot-heavy-weapon':'重武器','slot-force':'原力',
     'slot-comms':'通讯','slot-pilot':'驾驶员','slot-hardpoint':'挂载点','slot-command':'指挥','slot-training':'训练','slot-generator':'发生器','slot-armament':'武装','slot-crew':'乘员',
-    'slot-ordnance':'弹药','slot-programming':'程序','slot-squad-leader':'小队队长','slot-doctrine':'学说','slot-helmet':'头盔','slot-counterpart':'伙伴'};
+    'slot-ordnance':'弹药','slot-programming':'程序','slot-squad-leader':'小队队长','slot-doctrine':'学说','slot-helmet':'氏族','slot-counterpart':'伙伴'};
   // Canonical tokens for authoring; aliases stay supported by the renderer.
   const REFERENCE_GROUPS = [
     ['骰面', ['hit','critical','block','surge','surge-block']],

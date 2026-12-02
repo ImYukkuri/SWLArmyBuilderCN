@@ -7500,11 +7500,6 @@
         "thumbnail": "assets/thumbnails/upgrade-cards/champion-of-the-watch-19cbf48f083e.webp"
       },
       "rules": {
-        "unavailableWith": [
-          "clanWren",
-          "clanKryze",
-          "clanSaxon"
-        ],
         "addProperties": [
           [
             {
@@ -7526,12 +7521,7 @@
         "slotTypes": [
           25
         ],
-        "locallyUnique": true,
-        "unavailableWithIds": [
-          "clanWren",
-          "clanKryze",
-          "clanSaxon"
-        ]
+        "locallyUnique": true
       },
       "review": {
         "status": "needs_review",
@@ -7802,11 +7792,6 @@
         "thumbnail": "assets/thumbnails/upgrade-cards/children-of-the-watch-ec73882e64b2.webp"
       },
       "rules": {
-        "unavailableWith": [
-          "clanWren",
-          "clanKryze",
-          "clanSaxon"
-        ],
         "replaceProperties": [
           [
             {
@@ -7818,12 +7803,7 @@
         "slotTypes": [
           25
         ],
-        "locallyUnique": true,
-        "unavailableWithIds": [
-          "clanWren",
-          "clanKryze",
-          "clanSaxon"
-        ]
+        "locallyUnique": true
       },
       "review": {
         "status": "needs_review",
@@ -8242,11 +8222,6 @@
         "thumbnail": "assets/thumbnails/upgrade-cards/clan-kryze-2821856374ae.webp"
       },
       "rules": {
-        "unavailableWith": [
-          "childrenOfTheWatch",
-          "clanWren",
-          "clanSaxon"
-        ],
         "replaceProperties": [
           [
             {
@@ -8258,12 +8233,7 @@
         "slotTypes": [
           25
         ],
-        "locallyUnique": true,
-        "unavailableWithIds": [
-          "childrenOfTheWatch",
-          "clanWren",
-          "clanSaxon"
-        ]
+        "locallyUnique": true
       },
       "review": {
         "status": "needs_review",
@@ -8349,11 +8319,6 @@
         "thumbnail": "assets/thumbnails/upgrade-cards/clan-saxon-f1d7f6c633da.webp"
       },
       "rules": {
-        "unavailableWith": [
-          "childrenOfTheWatch",
-          "clanWren",
-          "clanKryze"
-        ],
         "addProperties": [
           [
             {
@@ -8375,12 +8340,7 @@
         "slotTypes": [
           25
         ],
-        "locallyUnique": true,
-        "unavailableWithIds": [
-          "childrenOfTheWatch",
-          "clanWren",
-          "clanKryze"
-        ]
+        "locallyUnique": true
       },
       "review": {
         "status": "needs_review",
@@ -8466,11 +8426,6 @@
         "thumbnail": "assets/thumbnails/upgrade-cards/clan-wren-30c1b5e097c0.webp"
       },
       "rules": {
-        "unavailableWith": [
-          "childrenOfTheWatch",
-          "clanKryze",
-          "clanSaxon"
-        ],
         "addProperties": [
           [
             {
@@ -8492,12 +8447,7 @@
         "slotTypes": [
           25
         ],
-        "locallyUnique": true,
-        "unavailableWithIds": [
-          "childrenOfTheWatch",
-          "clanKryze",
-          "clanSaxon"
-        ]
+        "locallyUnique": true
       },
       "review": {
         "status": "needs_review",

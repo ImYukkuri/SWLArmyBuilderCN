@@ -319,7 +319,7 @@ def equip_slot_keys(unit, package):
         text = re.sub(r'^\s*equip\s*[:：]\s*', '', str(kw.get('parameter') or ''), flags=re.I)
         for part in re.split(r'[,，、;/；]+', text):
             add(next((s for s in slots if any(n and norm(n) == norm(part)
-                for n in (s['id'], s.get('name', {}).get('en'), s.get('name', {}).get('zh')))), None))
+                for n in (s['id'], s.get('name', {}).get('en'), s.get('name', {}).get('zh'), *(s.get('aliases') or [])))), None))
         for raw in unit.get('upgradeSlots') or []:
             if isinstance(raw, dict) and raw.get('required'):
                 add(next((s for s in slots if s['sourceId'] == raw.get('id')), None))

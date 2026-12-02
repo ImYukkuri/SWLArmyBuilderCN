@@ -225,9 +225,10 @@
       "id": "helmet",
       "sourceId": 25,
       "kind": "category",
+      "aliases": ["头盔"],
       "name": {
         "en": "Helmet",
-        "zh": "头盔"
+        "zh": "氏族"
       }
     },
     {
@@ -663,19 +664,9 @@
         "During Setup, a player may choose to align their army with the Light Side or the Dark Side.",
         "During Army Building, if all your {{Commander}} and {{Operative}} units have the same Affiliation, your army gains that Affiliation's special rules:"
       ],
-      "options": [],
       "machineRules": [],
-      "status": "implemented",
-      "nameZh": "标准规则",
-      "mandalorian": {
-        "allowedAffiliations": [
-          "965",
-          "1081",
-          "1082",
-          "1083",
-          "1084"
-        ]
-      },
+      "status": "active",
+      "nameZh": "曼达洛氏族",
       "textRulesZh": [
         "曼达洛氏族军队中的雇佣兵单位计入军阶最低数量要求，且每个军阶均可包含任意数量的雇佣兵。",
         "军队中的所有单位，必须与本军队中至少 1 个指挥官或特工单位拥有相同组织。",
@@ -693,7 +684,125 @@
       },
       "unitLimitsText": [
         "曼达洛学徒：0–2 个。"
-      ]
+      ],
+      "engineVersion": 2,
+      "v2": {
+        "parentFactionId": 8,
+        "common": {
+          "textRules": [
+            "In a Mandalorian Clan, Mercenary units do count toward the minimum number of Ranks required and the army may include any number of Mercenaries at each Rank.",
+            "All units included in this army must have the same Affiliation as at least 1 {{Commander}} or {{Operative}} unit in this army.",
+            "During Setup, a player may choose to align their army with the Light Side or the Dark Side.",
+            "During Army Building, if all your {{Commander}} and {{Operative}} units have the same Affiliation, your army gains that Affiliation's special rules:"
+          ],
+          "textRulesZh": [
+            "曼达洛氏族军队中的雇佣兵单位计入军阶最低数量要求，且每个军阶均可包含任意数量的雇佣兵。",
+            "军队中的所有单位，必须与本军队中至少 1 个指挥官或特工单位拥有相同组织。",
+            "在设置期间，玩家可以选择让军队属于光明面或黑暗面。",
+            "在组军期间，如果你的所有指挥官和特工单位都拥有相同组织，你的军队获得该组织的特殊规则。"
+          ],
+          "unitGrants": [
+            {
+              "unitId": "mercenary-clan-covert-din-djarin-covert"
+            },
+            {
+              "unitId": "mercenary-clan-covert-paz-vizsla"
+            },
+            {
+              "unitId": "mercenary-clan-covert-the-armorer"
+            },
+            {
+              "unitId": "mercenary-clan-kryze-axe-woves"
+            },
+            {
+              "unitId": "mercenary-clan-kryze-bo-katan-kryze"
+            },
+            {
+              "unitId": "mercenary-clan-kryze-clan-kryze-veterans"
+            },
+            {
+              "unitId": "mercenary-clan-saxon-gar-saxon-leader"
+            },
+            {
+              "unitId": "mercenary-clan-saxon-rook-kast"
+            },
+            {
+              "unitId": "mercenary-clan-saxon-super-commandos-saxon"
+            },
+            {
+              "unitId": "mercenary-clan-wren-clan-wren-veterans"
+            },
+            {
+              "unitId": "mercenary-clan-wren-sabine-wren-clan"
+            },
+            {
+              "unitId": "mercenary-clan-wren-ursa-wren"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-hunter"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-leader"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-initiates"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-warriors-corps"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-warriors-support"
+            }
+          ],
+          "affiliationCoverageRanks": [
+            1,
+            6
+          ],
+          "requiredChildOptions": [],
+          "modifiers": [
+            {
+              "id": "tristan-host-organization",
+              "card": "upgrade",
+              "upgradeId": "tristan-wren-clan",
+              "field": "restrictions.condition",
+              "op": "set",
+              "value": {
+                "all": [
+                  {
+                    "field": "unit.unitTypeId",
+                    "op": "eq",
+                    "value": 9
+                  },
+                  {
+                    "any": [
+                      {
+                        "field": "unit.affiliationIds",
+                        "op": "contains",
+                        "value": "1082"
+                      },
+                      {
+                        "field": "unit.affiliationIds",
+                        "op": "contains",
+                        "value": "1083"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "unitLimits": [
+            {
+              "unitId": "mercenary-creedless-mandalorian-initiates",
+              "min": 0,
+              "max": 2
+            }
+          ]
+        },
+        "ruleGroups": [],
+        "selectionSchemes": []
+      },
+      "nameAliases": []
     },
     "9": {
       "name": "Shadow Collective",
@@ -2513,18 +2622,9 @@
         }
       },
       "textRules": [],
-      "options": [],
       "machineRules": [],
-      "status": "implemented",
+      "status": "active",
       "nameZh": "守望之子",
-      "mandalorian": {
-        "allowedAffiliations": [
-          "1084",
-          "965"
-        ],
-        "clanAffiliation": "965",
-        "custom": false
-      },
       "textRulesZh": [
         "曼达洛氏族军队中的雇佣兵单位计入军阶最低数量要求，且每个军阶均可包含任意数量的雇佣兵。",
         "军队中的所有单位，必须与本军队中至少 1 个指挥官或特工单位拥有相同组织。",
@@ -2543,7 +2643,112 @@
       },
       "unitLimitsText": [
         "曼达洛学徒不设额外数量上限，仍受核心军阶上限限制。"
-      ]
+      ],
+      "engineVersion": 2,
+      "v2": {
+        "parentFactionId": 8,
+        "common": {
+          "textRules": [],
+          "textRulesZh": [
+            "曼达洛氏族军队中的雇佣兵单位计入军阶最低数量要求，且每个军阶均可包含任意数量的雇佣兵。",
+            "军队中的所有单位，必须与本军队中至少 1 个指挥官或特工单位拥有相同组织。",
+            "在设置期间，玩家可以选择让军队属于光明面或黑暗面。",
+            "在组军期间，如果你的所有指挥官和特工单位都拥有相同组织，你的军队获得该组织的特殊规则。",
+            "军队可以包含任意数量的曼达洛学徒单位，但仍须遵守本战斗部队的军阶要求。当曼达洛学徒单位装备一张独特人员升级时，该升级的费用减少 5 分。"
+          ],
+          "unitGrants": [
+            {
+              "unitId": "mercenary-clan-covert-din-djarin-covert"
+            },
+            {
+              "unitId": "mercenary-clan-covert-paz-vizsla"
+            },
+            {
+              "unitId": "mercenary-clan-covert-the-armorer"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-hunter"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-leader"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-initiates"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-warriors-corps"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-warriors-support"
+            }
+          ],
+          "affiliationCoverageRanks": [
+            1,
+            6
+          ],
+          "requiredChildOptions": [],
+          "modifiers": [
+            {
+              "id": "tristan-host-organization",
+              "card": "upgrade",
+              "upgradeId": "tristan-wren-clan",
+              "field": "restrictions.condition",
+              "op": "set",
+              "value": {
+                "all": [
+                  {
+                    "field": "unit.unitTypeId",
+                    "op": "eq",
+                    "value": 9
+                  },
+                  {
+                    "any": [
+                      {
+                        "field": "unit.affiliationIds",
+                        "op": "contains",
+                        "value": "1082"
+                      },
+                      {
+                        "field": "unit.affiliationIds",
+                        "op": "contains",
+                        "value": "1083"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "watch-initiate-personnel-points",
+              "card": "upgrade",
+              "upgradeFilter": {
+                "slotId": 1,
+                "unique": true
+              },
+              "field": "points",
+              "op": "add",
+              "value": -5,
+              "target": {
+                "field": "unit.id",
+                "op": "eq",
+                "value": "mercenary-creedless-mandalorian-initiates"
+              }
+            }
+          ],
+          "slotRestrictions": [
+            {
+              "slotId": 25,
+              "upgradeIds": [
+                "champion-of-the-watch",
+                "children-of-the-watch"
+              ],
+              "message": "此头盔不属于当前选择的氏族"
+            }
+          ]
+        },
+        "ruleGroups": [],
+        "selectionSchemes": []
+      }
     },
     "23": {
       "name": "Clan Kryze",
@@ -2640,18 +2845,9 @@
         }
       },
       "textRules": [],
-      "options": [],
       "machineRules": [],
-      "status": "implemented",
+      "status": "active",
       "nameZh": "克里兹氏族",
-      "mandalorian": {
-        "allowedAffiliations": [
-          "1084",
-          "1081"
-        ],
-        "clanAffiliation": "1081",
-        "custom": false
-      },
       "textRulesZh": [
         "曼达洛氏族军队中的雇佣兵单位计入军阶最低数量要求，且每个军阶均可包含任意数量的雇佣兵。",
         "军队中的所有单位，必须与本军队中至少 1 个指挥官或特工单位拥有相同组织。",
@@ -2670,7 +2866,104 @@
       },
       "unitLimitsText": [
         "曼达洛学徒：0–2 个。"
-      ]
+      ],
+      "engineVersion": 2,
+      "v2": {
+        "parentFactionId": 8,
+        "common": {
+          "textRules": [],
+          "textRulesZh": [
+            "曼达洛氏族军队中的雇佣兵单位计入军阶最低数量要求，且每个军阶均可包含任意数量的雇佣兵。",
+            "军队中的所有单位，必须与本军队中至少 1 个指挥官或特工单位拥有相同组织。",
+            "在设置期间，玩家可以选择让军队属于光明面或黑暗面。",
+            "在组军期间，如果你的所有指挥官和特工单位都拥有相同组织，你的军队获得该组织的特殊规则。",
+            "在结束阶段的移除标记步骤，选择友方单位上的至多 3 个绿色标记。所选标记不被移除。"
+          ],
+          "unitGrants": [
+            {
+              "unitId": "mercenary-clan-kryze-axe-woves"
+            },
+            {
+              "unitId": "mercenary-clan-kryze-bo-katan-kryze"
+            },
+            {
+              "unitId": "mercenary-clan-kryze-clan-kryze-veterans"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-hunter"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-leader"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-initiates"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-warriors-corps"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-warriors-support"
+            }
+          ],
+          "affiliationCoverageRanks": [
+            1,
+            6
+          ],
+          "requiredChildOptions": [
+            "Clan Kryze"
+          ],
+          "modifiers": [
+            {
+              "id": "tristan-host-organization",
+              "card": "upgrade",
+              "upgradeId": "tristan-wren-clan",
+              "field": "restrictions.condition",
+              "op": "set",
+              "value": {
+                "all": [
+                  {
+                    "field": "unit.unitTypeId",
+                    "op": "eq",
+                    "value": 9
+                  },
+                  {
+                    "any": [
+                      {
+                        "field": "unit.affiliationIds",
+                        "op": "contains",
+                        "value": "1082"
+                      },
+                      {
+                        "field": "unit.affiliationIds",
+                        "op": "contains",
+                        "value": "1083"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "slotRestrictions": [
+            {
+              "slotId": 25,
+              "upgradeIds": [
+                "clan-kryze"
+              ],
+              "message": "此头盔不属于当前选择的氏族"
+            }
+          ],
+          "unitLimits": [
+            {
+              "unitId": "mercenary-creedless-mandalorian-initiates",
+              "min": 0,
+              "max": 2
+            }
+          ]
+        },
+        "ruleGroups": [],
+        "selectionSchemes": []
+      }
     },
     "24": {
       "name": "Clan Wren",
@@ -2767,18 +3060,9 @@
         }
       },
       "textRules": [],
-      "options": [],
       "machineRules": [],
-      "status": "implemented",
+      "status": "active",
       "nameZh": "雷恩氏族",
-      "mandalorian": {
-        "allowedAffiliations": [
-          "1084",
-          "1082"
-        ],
-        "clanAffiliation": "1082",
-        "custom": false
-      },
       "textRulesZh": [
         "曼达洛氏族军队中的雇佣兵单位计入军阶最低数量要求，且每个军阶均可包含任意数量的雇佣兵。",
         "军队中的所有单位，必须与本军队中至少 1 个指挥官或特工单位拥有相同组织。",
@@ -2797,7 +3081,104 @@
       },
       "unitLimitsText": [
         "曼达洛学徒：0–2 个。"
-      ]
+      ],
+      "engineVersion": 2,
+      "v2": {
+        "parentFactionId": 8,
+        "common": {
+          "textRules": [],
+          "textRulesZh": [
+            "曼达洛氏族军队中的雇佣兵单位计入军阶最低数量要求，且每个军阶均可包含任意数量的雇佣兵。",
+            "军队中的所有单位，必须与本军队中至少 1 个指挥官或特工单位拥有相同组织。",
+            "在设置期间，玩家可以选择让军队属于光明面或黑暗面。",
+            "在组军期间，如果你的所有指挥官和特工单位都拥有相同组织，你的军队获得该组织的特殊规则。",
+            "友方曼达洛人士兵单位获得护卫 1：雷恩氏族。本军队中拥有护卫 X 的单位，可以对其他同样拥有护卫 X 的友方单位使用该词条。本军队中拥有护卫 X 的指挥官和特工单位可以受益于 Backup。"
+          ],
+          "unitGrants": [
+            {
+              "unitId": "mercenary-clan-wren-clan-wren-veterans"
+            },
+            {
+              "unitId": "mercenary-clan-wren-sabine-wren-clan"
+            },
+            {
+              "unitId": "mercenary-clan-wren-ursa-wren"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-hunter"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-leader"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-initiates"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-warriors-corps"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-warriors-support"
+            }
+          ],
+          "affiliationCoverageRanks": [
+            1,
+            6
+          ],
+          "requiredChildOptions": [
+            "Clan Wren"
+          ],
+          "modifiers": [
+            {
+              "id": "tristan-host-organization",
+              "card": "upgrade",
+              "upgradeId": "tristan-wren-clan",
+              "field": "restrictions.condition",
+              "op": "set",
+              "value": {
+                "all": [
+                  {
+                    "field": "unit.unitTypeId",
+                    "op": "eq",
+                    "value": 9
+                  },
+                  {
+                    "any": [
+                      {
+                        "field": "unit.affiliationIds",
+                        "op": "contains",
+                        "value": "1082"
+                      },
+                      {
+                        "field": "unit.affiliationIds",
+                        "op": "contains",
+                        "value": "1083"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "slotRestrictions": [
+            {
+              "slotId": 25,
+              "upgradeIds": [
+                "clan-wren"
+              ],
+              "message": "此头盔不属于当前选择的氏族"
+            }
+          ],
+          "unitLimits": [
+            {
+              "unitId": "mercenary-creedless-mandalorian-initiates",
+              "min": 0,
+              "max": 2
+            }
+          ]
+        },
+        "ruleGroups": [],
+        "selectionSchemes": []
+      }
     },
     "25": {
       "name": "Clan Saxon",
@@ -2894,18 +3275,9 @@
         }
       },
       "textRules": [],
-      "options": [],
       "machineRules": [],
-      "status": "implemented",
+      "status": "active",
       "nameZh": "萨克森氏族",
-      "mandalorian": {
-        "allowedAffiliations": [
-          "1084",
-          "1083"
-        ],
-        "clanAffiliation": "1083",
-        "custom": false
-      },
       "textRulesZh": [
         "曼达洛氏族军队中的雇佣兵单位计入军阶最低数量要求，且每个军阶均可包含任意数量的雇佣兵。",
         "军队中的所有单位，必须与本军队中至少 1 个指挥官或特工单位拥有相同组织。",
@@ -2924,7 +3296,104 @@
       },
       "unitLimitsText": [
         "曼达洛学徒：0–2 个。"
-      ]
+      ],
+      "engineVersion": 2,
+      "v2": {
+        "parentFactionId": 8,
+        "common": {
+          "textRules": [],
+          "textRulesZh": [
+            "曼达洛氏族军队中的雇佣兵单位计入军阶最低数量要求，且每个军阶均可包含任意数量的雇佣兵。",
+            "军队中的所有单位，必须与本军队中至少 1 个指挥官或特工单位拥有相同组织。",
+            "在设置期间，玩家可以选择让军队属于光明面或黑暗面。",
+            "在组军期间，如果你的所有指挥官和特工单位都拥有相同组织，你的军队获得该组织的特殊规则。",
+            "当友方单位击败敌方单位时，在该效果结算后，该友方单位可以进行一次恢复行动，或进行一次速度 1 移动。"
+          ],
+          "unitGrants": [
+            {
+              "unitId": "mercenary-clan-saxon-gar-saxon-leader"
+            },
+            {
+              "unitId": "mercenary-clan-saxon-rook-kast"
+            },
+            {
+              "unitId": "mercenary-clan-saxon-super-commandos-saxon"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-hunter"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-leader"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-initiates"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-warriors-corps"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-warriors-support"
+            }
+          ],
+          "affiliationCoverageRanks": [
+            1,
+            6
+          ],
+          "requiredChildOptions": [
+            "Clan Saxon"
+          ],
+          "modifiers": [
+            {
+              "id": "tristan-host-organization",
+              "card": "upgrade",
+              "upgradeId": "tristan-wren-clan",
+              "field": "restrictions.condition",
+              "op": "set",
+              "value": {
+                "all": [
+                  {
+                    "field": "unit.unitTypeId",
+                    "op": "eq",
+                    "value": 9
+                  },
+                  {
+                    "any": [
+                      {
+                        "field": "unit.affiliationIds",
+                        "op": "contains",
+                        "value": "1082"
+                      },
+                      {
+                        "field": "unit.affiliationIds",
+                        "op": "contains",
+                        "value": "1083"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "slotRestrictions": [
+            {
+              "slotId": 25,
+              "upgradeIds": [
+                "clan-saxon"
+              ],
+              "message": "此头盔不属于当前选择的氏族"
+            }
+          ],
+          "unitLimits": [
+            {
+              "unitId": "mercenary-creedless-mandalorian-initiates",
+              "min": 0,
+              "max": 2
+            }
+          ]
+        },
+        "ruleGroups": [],
+        "selectionSchemes": []
+      }
     },
     "26": {
       "name": "Custom Clan",
@@ -3021,48 +3490,9 @@
         }
       },
       "textRules": [],
-      "options": [
-        {
-          "id": "veterans",
-          "name": "Veterans",
-          "nameZh": "百战老兵",
-          "text": "每当曼达洛战士单位装备 GALAAR-15 Carbines 升级时，该升级的费用减少 5 分。此外，在设置期间，你可以选择 2 个友方曼达洛人组织单位。每个被选单位获得无畏。"
-        },
-        {
-          "id": "toolsOfTrade",
-          "name": "Tools of the Trade",
-          "nameZh": "看家装备",
-          "text": "你的军队可以额外包含火焰喷射器、喷气背包火箭和缆索发射器升级卡各 1 张。这些额外副本不花费点数，且任意友方曼达洛人士兵单位都可以装备，忽略使用限制。每个单位仍然最多只能装备同一张升级卡的 1 个副本。"
-        },
-        {
-          "id": "rapidDeployment",
-          "name": "Rapid Deployment",
-          "nameZh": "快速部署",
-          "text": "在设置期间，你可以将至多 2 个未携带资产目标标记的友方曼达洛人组织单位暂置一旁，并用优势标记标记它们。本局中，每个暂置单位第一次将被选择激活时，你可以将其部署：如能如此做，将单位队长放到战场上所有敌方单位距离 2 以外，再将其余模型按凝聚放置。如果这样做，该单位视为已经激活，其命令标记背面朝上放置。随后该单位失去其优势标记。"
-        },
-        {
-          "id": "gunsForHire",
-          "name": "Guns for Hire",
-          "nameZh": "雇佣火力",
-          "text": "你的军队可以包含 1 辆 A-A5 浮空卡车、1 辆 TX-225 GAVw 占领者坦克或 1 辆 WLO-5 浮空坦克。这些单位的组织变为曼达洛人，并获得协同：曼达洛战士和独立：激增 1。"
-        },
-        {
-          "id": "featsOfValor",
-          "name": "Feats of Valor",
-          "nameZh": "英勇战绩",
-          "text": "当本军队中的友方单位击败敌方单位时，在该效果结算后，该友方单位获得 1 个英勇标记。单位拥有至少 1 个英勇标记时，获得无畏；拥有至少 2 个时，在每次自身激活开始时获得 1 个瞄准、闪避或激增标记；拥有至少 3 个时，获得典范。这些加成累积。"
-        }
-      ],
       "machineRules": [],
-      "status": "implemented",
+      "status": "active",
       "nameZh": "自定义氏族",
-      "mandalorian": {
-        "allowedAffiliations": [
-          "1084"
-        ],
-        "clanAffiliation": null,
-        "custom": true
-      },
       "textRulesZh": [
         "曼达洛氏族军队中的雇佣兵单位计入军阶最低数量要求，且每个军阶均可包含任意数量的雇佣兵。",
         "军队中的所有单位，必须与本军队中至少 1 个指挥官或特工单位拥有相同组织。",
@@ -3079,11 +3509,310 @@
         "reviewedAt": "2026-11-17",
         "note": "组军实现按用户确认：氏族由战斗部队选择，不模拟局内效果。"
       },
-      "optionCount": 2,
       "unitLimitsText": [
         "曼达洛学徒：0–2 个。",
         "雇佣火力：全军最多加入所列三种载具中的 1 辆。"
-      ]
+      ],
+      "engineVersion": 2,
+      "v2": {
+        "parentFactionId": 8,
+        "common": {
+          "textRules": [],
+          "textRulesZh": [
+            "曼达洛氏族军队中的雇佣兵单位计入军阶最低数量要求，且每个军阶均可包含任意数量的雇佣兵。",
+            "军队中的所有单位，必须与本军队中至少 1 个指挥官或特工单位拥有相同组织。",
+            "在设置期间，玩家可以选择让军队属于光明面或黑暗面。",
+            "在组军期间，如果你的所有指挥官和特工单位都拥有相同组织，你的军队获得该组织的特殊规则。",
+            "选择以下两项特殊规则。"
+          ],
+          "unitGrants": [
+            {
+              "unitId": "mercenary-creedless-mandalorian-hunter"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-leader"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-initiates"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-warriors-corps"
+            },
+            {
+              "unitId": "mercenary-creedless-mandalorian-warriors-support"
+            }
+          ],
+          "affiliationCoverageRanks": [
+            1,
+            6
+          ],
+          "requiredChildOptions": [],
+          "modifiers": [
+            {
+              "id": "tristan-host-organization",
+              "card": "upgrade",
+              "upgradeId": "tristan-wren-clan",
+              "field": "restrictions.condition",
+              "op": "set",
+              "value": {
+                "all": [
+                  {
+                    "field": "unit.unitTypeId",
+                    "op": "eq",
+                    "value": 9
+                  },
+                  {
+                    "any": [
+                      {
+                        "field": "unit.affiliationIds",
+                        "op": "contains",
+                        "value": "1082"
+                      },
+                      {
+                        "field": "unit.affiliationIds",
+                        "op": "contains",
+                        "value": "1083"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "slotRestrictions": [
+            {
+              "slotId": 25,
+              "upgradeIds": [],
+              "message": "自定义氏族须保留曼达洛人组织"
+            }
+          ],
+          "unitLimits": [
+            {
+              "unitId": "mercenary-creedless-mandalorian-initiates",
+              "min": 0,
+              "max": 2
+            }
+          ]
+        },
+        "ruleGroups": [
+          {
+            "id": "veterans",
+            "name": {
+              "en": "Veterans",
+              "zh": "百战老兵"
+            },
+            "legacyOptionId": "veterans",
+            "textRulesZh": [
+              "每当曼达洛战士单位装备 GALAAR-15 Carbines 升级时，该升级的费用减少 5 分。此外，在设置期间，你可以选择 2 个友方曼达洛人组织单位。每个被选单位获得无畏。"
+            ],
+            "modifiers": [
+              {
+                "id": "veterans-carbines-points",
+                "card": "upgrade",
+                "upgradeId": "galaar-15-carbines",
+                "field": "points",
+                "op": "add",
+                "value": -5,
+                "target": {
+                  "field": "unit.nameIdentityId",
+                  "op": "eq",
+                  "value": "mandalorian-warriors"
+                }
+              }
+            ]
+          },
+          {
+            "id": "tools-of-the-trade",
+            "name": {
+              "en": "Tools of the Trade",
+              "zh": "看家装备"
+            },
+            "legacyOptionId": "toolsOfTrade",
+            "textRulesZh": [
+              "你的军队可以额外包含火焰喷射器、喷气背包火箭和缆索发射器升级卡各 1 张。这些额外副本不花费点数，且任意友方曼达洛人士兵单位都可以装备，忽略使用限制。每个单位仍然最多只能装备同一张升级卡的 1 个副本。"
+            ],
+            "upgradeVariants": [
+              {
+                "id": "mc-tools-flame-projector",
+                "sourceId": "flame-projector",
+                "condition": {
+                  "field": "unit.unitSubtypeId",
+                  "op": "eq",
+                  "value": "mandalorian_trooper"
+                }
+              },
+              {
+                "id": "mc-tools-mandalorian-rockets-clan",
+                "sourceId": "mandalorian-rockets-clan",
+                "condition": {
+                  "field": "unit.unitSubtypeId",
+                  "op": "eq",
+                  "value": "mandalorian_trooper"
+                }
+              },
+              {
+                "id": "mc-tools-whipcord-launcher",
+                "sourceId": "whipcord-launcher",
+                "condition": {
+                  "field": "unit.unitSubtypeId",
+                  "op": "eq",
+                  "value": "mandalorian_trooper"
+                },
+                "fromAction": true
+              }
+            ]
+          },
+          {
+            "id": "rapid-deployment",
+            "name": {
+              "en": "Rapid Deployment",
+              "zh": "快速部署"
+            },
+            "legacyOptionId": "rapidDeployment",
+            "textRulesZh": [
+              "在设置期间，你可以将至多 2 个未携带资产目标标记的友方曼达洛人组织单位暂置一旁，并用优势标记标记它们。本局中，每个暂置单位第一次将被选择激活时，你可以将其部署：如能如此做，将单位队长放到战场上所有敌方单位距离 2 以外，再将其余模型按凝聚放置。如果这样做，该单位视为已经激活，其命令标记背面朝上放置。随后该单位失去其优势标记。"
+            ]
+          },
+          {
+            "id": "guns-for-hire",
+            "name": {
+              "en": "Guns for Hire",
+              "zh": "雇佣火力"
+            },
+            "legacyOptionId": "gunsForHire",
+            "textRulesZh": [
+              "你的军队可以包含 1 辆 A-A5 浮空卡车、1 辆 TX-225 GAVw 占领者坦克或 1 辆 WLO-5 浮空坦克。这些单位的组织变为曼达洛人，并获得协同：曼达洛战士和独立：激增 1。"
+            ],
+            "unitVariants": [
+              {
+                "id": "mc-hired-mercenary-raiders-aa5-speeder-truck",
+                "sourceId": "mercenary-raiders-aa5-speeder-truck"
+              },
+              {
+                "id": "mc-hired-empire-tx-225",
+                "sourceId": "empire-tx-225"
+              },
+              {
+                "id": "mc-hired-mercenary-raiders-wlo5-speeder-tank",
+                "sourceId": "mercenary-raiders-wlo5-speeder-tank"
+              }
+            ],
+            "unitLimits": [
+              {
+                "unitIds": [
+                  "mc-hired-mercenary-raiders-aa5-speeder-truck",
+                  "mc-hired-empire-tx-225",
+                  "mc-hired-mercenary-raiders-wlo5-speeder-tank"
+                ],
+                "min": 0,
+                "max": 1
+              }
+            ],
+            "modifiers": [
+              {
+                "id": "guns-for-hire-affiliation",
+                "card": "unit",
+                "target": {
+                  "field": "unit.id",
+                  "op": "in",
+                  "value": [
+                    "mc-hired-mercenary-raiders-aa5-speeder-truck",
+                    "mc-hired-empire-tx-225",
+                    "mc-hired-mercenary-raiders-wlo5-speeder-tank"
+                  ]
+                },
+                "field": "affiliationIds",
+                "op": "set",
+                "value": [
+                  "1084"
+                ]
+              },
+              {
+                "id": "guns-for-hire-coordinate",
+                "card": "unit",
+                "target": {
+                  "field": "unit.id",
+                  "op": "in",
+                  "value": [
+                    "mc-hired-mercenary-raiders-aa5-speeder-truck",
+                    "mc-hired-empire-tx-225",
+                    "mc-hired-mercenary-raiders-wlo5-speeder-tank"
+                  ]
+                },
+                "field": "keywords",
+                "op": "add",
+                "value": {
+                  "id": "coordinate",
+                  "parameter": "曼达洛战士",
+                  "parameterRefs": [
+                    {
+                      "kind": "nameIdentity",
+                      "id": "mandalorian-warriors"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "guns-for-hire-independent",
+                "card": "unit",
+                "target": {
+                  "field": "unit.id",
+                  "op": "in",
+                  "value": [
+                    "mc-hired-mercenary-raiders-aa5-speeder-truck",
+                    "mc-hired-empire-tx-225",
+                    "mc-hired-mercenary-raiders-wlo5-speeder-tank"
+                  ]
+                },
+                "field": "keywords",
+                "op": "add",
+                "value": {
+                  "id": "independent",
+                  "parameter": "激增 1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "feats-of-valor",
+            "name": {
+              "en": "Feats of Valor",
+              "zh": "英勇战绩"
+            },
+            "legacyOptionId": "featsOfValor",
+            "textRulesZh": [
+              "当本军队中的友方单位击败敌方单位时，在该效果结算后，该友方单位获得 1 个英勇标记。单位拥有至少 1 个英勇标记时，获得无畏；拥有至少 2 个时，在每次自身激活开始时获得 1 个瞄准、闪避或激增标记；拥有至少 3 个时，获得典范。这些加成累积。"
+            ]
+          }
+        ],
+        "selectionSchemes": [
+          {
+            "id": "custom-clan",
+            "name": {
+              "en": "Custom Clan",
+              "zh": "自定义氏族"
+            },
+            "groups": [
+              {
+                "id": "clan-rules",
+                "name": {
+                  "en": "Clan Rules",
+                  "zh": "氏族规则"
+                },
+                "ruleGroupIds": [
+                  "veterans",
+                  "tools-of-the-trade",
+                  "rapid-deployment",
+                  "guns-for-hire",
+                  "feats-of-valor"
+                ],
+                "min": 2,
+                "max": 2
+              }
+            ]
+          }
+        ]
+      }
     },
     "27": {
       "name": "224th Armored Division",

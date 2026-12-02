@@ -95,6 +95,7 @@ window.BuilderTransfer = (() => {
       }
     }
     if(!Array.isArray(army.commandIds)||!Array.isArray(army.options))throw Error('指挥卡或选项必须为数组。');
+    window.BattleForceV2?.migrateSelection(army,data.pkg.battleForces?.[army.armyId]);
     UpgradeFaces.normalizeArmy(army,data);
     BuilderModel.migrateSlots(army,data);
     BuilderLibrary.normalizeCommandSlots(army,data);

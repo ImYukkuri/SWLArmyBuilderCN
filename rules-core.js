@@ -95,11 +95,15 @@ window.RulesCore = (() => {
     }
     return [...new Set(keys)];
   }
-  function hasEquip(unit, pkg = {}) {
+  function requiredChildren(unit, pkg) {
     const children = pkg.unitRules?.[String(unit.upstream?.id)]?.requiredChildren ?? unit.rules?.requiredChildren ?? [];
+    const options = pkg._v2?.requiredChildOptions;
+    return options ? children.filter(child => !child.with || options.includes(child.with)) : children;
+  }
+  function hasEquip(unit, pkg = {}) {
     return !!(unit.equipUpgradeIds?.length || unit.equipSlotIds?.length ||
       unit.keywords?.some(k => k?.id === 'equip') ||
-      children.some(c => c.elementPropertyName === 'upgrades'));
+      requiredChildren(unit,pkg).some(c => c.elementPropertyName === 'upgrades'));
   }
   function unitContext(unit, pkg = {}) {
     return { unit: {
@@ -172,7 +176,7 @@ window.RulesCore = (() => {
       }
       const text = String(kw.parameter || '').replace(/^\s*equip\s*[:：]\s*/i, '');
       for (const part of text.split(/[,，、;/；]+/)) {
-        const slot = slots.find(s => [s.id, s.name?.en, s.name?.zh].some(n => n && norm(n) === norm(part)));
+        const slot = slots.find(s => [s.id, s.name?.en, s.name?.zh, ...(s.aliases || [])].some(n => n && norm(n) === norm(part)));
         if (slot) keys.add(slot.id);
       }
       // Old catalogs stored generic Equip directly on the printed slot.
@@ -612,6 +616,8 @@ window.RulesCore = (() => {
     if (pkg._v2?.uniqueUpgradeIds && (card.rules?.unique || rule.armyUnique) && !pkg._v2.uniqueUpgradeIds.includes(card.id))
       add('invalid','battle_force_unique_upgrade','此战斗部队不允许独特升级「'+name+'」');
     if (!runtimeAvailable(card,army,pkg)) add('invalid','extension_card_unavailable','此卡需要启用对应的战斗部队规则');
+    for (const rule of pkg._v2?.slotRestrictions || [])
+      if ((card.slotIds || []).includes(rule.slotId) && !rule.upgradeIds.includes(card.id)) add('invalid','battle_force_upgrade_slot',rule.message);
     for (const ext of extensions(army.armyId,pkg)) issues.push(...(ext.eligibility?.(card,unit,army,data,api) || []));
     const h = hosts(rule, card);
     const aliasOk = hostAliasAllows(card, unit, army, data, rule);
@@ -903,12 +909,11 @@ window.RulesCore = (() => {
         if (seenLocalNames[nm]) issue("invalid", "local_duplicate_name", `同一单位不能装备多张同名升级「${(card.name && (card.name.zh || card.name.en)) || nm}」`, selected.instanceId);
         seenLocalNames[nm] = true;
       }
-      let children = ((pkg.unitRules || {})[String(unit.upstream && unit.upstream.id || "")] || {}).requiredChildren;
       for (const id of unit.equipUpgradeIds || []) {
         if (!inst.upgrades.some(ch => ch.upgradeId === id))
           issue("invalid", "required_child_missing", "缺少必带升级「" + (upgrades[id]?.name?.zh || upgrades[id]?.name?.en || id) + "」", key);
       }
-      if (!children) children = (unit.rules || {}).requiredChildren;
+      const children = requiredChildren(unit,pkg);
       if (children) {
         const locallyChecked = new Set((unit.equipUpgradeIds || [])
           .map(id => String(upgrades[id]?.upstream?.id || "")));
@@ -1090,11 +1095,17 @@ window.RulesCore = (() => {
         maxCounts[rank]=(maxCounts[rank]||0)+(!tc.ignoreMaximum&&!ftc.ignoreMaximum&&!exempt?1:0);
       }
       for(const limit of pkg._v2.unitLimits) {
-        const unit=units[limit.unitId],count=unitIdCounts[limit.unitId]||0;
-        const title=unit?.title?.zh || unit?.title?.en;
-        const name=(unit?.name?.zh || unit?.name?.en || limit.unitId)+(title?'（'+title+'）':'');
-        if(count<(limit.min||0))issue('invalid','battle_force_unit_min',name+'至少需要 '+limit.min+' 个',null,{rank:unit?.rankId});
-        if(count>limit.max)issue('invalid','battle_force_unit_max',name+'最多 '+limit.max+' 个',null,{rank:unit?.rankId});
+        const ids=limit.unitIds || [limit.unitId];
+        const count=ids.reduce((sum,id)=>sum+(unitIdCounts[id]||0),0);
+        const name=ids.map(id=>{
+          const unit=units[id], title=unit?.title?.zh || unit?.title?.en;
+          return (unit?.name?.zh || unit?.name?.en || id)+(title?'（'+title+'）':'');
+        }).join('／');
+        const ranks=[...new Set(ids.map(id=>units[id]?.rankId).filter(rank=>rank!=null))];
+        const locations=ids.length===1 ? {rank:units[ids[0]]?.rankId} : {ranks};
+        const message=name+(ids.length>1?'合计':'');
+        if(count<(limit.min||0))issue('invalid','battle_force_unit_min',message+'至少需要 '+limit.min+' 个',null,locations);
+        if(count>limit.max)issue('invalid','battle_force_unit_max',message+'最多 '+limit.max+' 个',null,locations);
       }
     }
     const quotas = {};
@@ -1223,6 +1234,20 @@ window.RulesCore = (() => {
     }
     if (bf && version === 1) battleForceChecks(army, bf, units, upgrades, defs, issue);
     for (const ext of extensions(army.armyId,pkg)) ext.validate?.(army,data,api,issue);
+    const leadershipRanks = pkg._v2?.affiliationCoverageRanks;
+    if (leadershipRanks?.length) {
+      const members = [];
+      for (const inst of army.units || []) {
+        const unit=pkg._v2.instances[inst.instanceId] || units[inst.unitId];
+        if (!unit?._v2Allowed) continue;
+        const cards=(inst.upgrades || []).map(choice=>upgrades[choice.upgradeId]).filter(Boolean);
+        const rank=cards.reduce((value,card)=>card.rules?.replaceTier ?? value,unit.rankId);
+        members.push({id:inst.instanceId,rank,affiliations:applyPropertyEffects(unit,cards,defs).affiliationIds});
+      }
+      const covered = new Set(members.filter(m=>leadershipRanks.includes(m.rank)).flatMap(m=>m.affiliations));
+      for (const member of members) if (!leadershipRanks.includes(member.rank) && !member.affiliations.some(id=>covered.has(id)))
+        issue('warning','battle_force_affiliation','缺少同组织的指挥官或特工（按装备后的组织判断）',member.id,{rank:member.rank});
+    }
     if (effectivePoints > pointsLimit) issue("invalid", "points_limit", `有效费用 ${effectivePoints} 超过上限 ${pointsLimit}`, null);
 
     const hasInvalid = issues.some(i => i.status === "invalid");
@@ -1380,7 +1405,7 @@ window.RulesCore = (() => {
   const extensions = (armyId,pkg) => battleForceVersion(pkg,armyId) === 1 ? allExtensions().filter(e => e.applies(armyId,pkg)) : [];
   function prepareData(data) { for (const ext of allExtensions()) ext.prepareData?.(data); return data; }
   function runtimeAvailable(card,army,pkg) {
-    if(pkg._v2)return card?._v2Allowed !== false && !card?.runtimeVariant;
+    if(pkg._v2)return card?._v2Allowed !== false && (!card?.runtimeVariant || card._v2Variant === true);
     return battleForceVersion(pkg,army.armyId) === 1 && allExtensions().every(e => !e.available || e.available(card,army,pkg));
   }
   function upgradePoints(card,unit,army,data) {
@@ -1393,7 +1418,9 @@ window.RulesCore = (() => {
     for (const m of card.rules?.modifiedPointsWith || []) {
       if (allExtensions().some(e => e.ownsPointModifier?.(m))) continue;
       if ((m.property === 'units' && unitIds.has(String(m.id))) ||
-          (m.property === 'options' && (army.options || []).map(String).includes(String(m.id)) && unitIds.has(String(m.in)))) points += m.modifier || 0;
+          (m.property === 'options' && (army.options || []).map(String).includes(String(m.id)) && unitIds.has(String(m.in)) &&
+            !Object.values(data.pkg.battleForces || {}).some(bf => bf.engineVersion===2 &&
+              bf.v2?.ruleGroups?.some(group=>group.legacyOptionId===m.id)))) points += m.modifier || 0;
     }
     for (const ext of extensions(army.armyId,data.pkg)) points += ext.adjustment?.(card,unit,army,data.pkg) || 0;
     return Math.max(0,points);
@@ -1405,6 +1432,6 @@ window.RulesCore = (() => {
   function isTransitionalIssue(code,army,pkg) { return extensions(army.armyId,pkg).some(e => e.transitionalCodes?.includes(code)); }
   const api = { Dice, evaluate, validateArmy, unitContext, upgradeEligibility, keywordTargets, matchesKeywordTarget, detachmentLimits, entourageExemptions, armyRank, slotKey, accessKeys, slotGrantsFor, dedicatedSlotKeys, equipSlotKeys, slotListFor, restrictionConditionOk, requiredPropertiesOk, normRp, buildNameIndex, unavailableSets, unitCapFor, commandUnitRequirements,
     armyMembership,commandSlotPips,commandRequirementErrors,commandArmyFaction,commandContext,commandEligibility,
-    applyPropertyEffects,prepareData,runtimeAvailable,upgradePoints,defaultUpgradeIds,cleanupArmy,isTransitionalIssue,battleForceVersion,resolveArmyData,unitFor,exclusionFailure,exclusionConflicts };
+    applyPropertyEffects,prepareData,runtimeAvailable,upgradePoints,defaultUpgradeIds,cleanupArmy,isTransitionalIssue,battleForceVersion,resolveArmyData,unitFor,requiredChildren,exclusionFailure,exclusionConflicts };
   return api;
 })();

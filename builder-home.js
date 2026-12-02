@@ -32,24 +32,30 @@ function renderFactionChoices() {
     2: "Darth Vader",
     4: "Anakin Skywalker",
     5: "General Grievous",
-    8: "Din Djarin",
     9: "Maul",
+  };
+  const fixedPortraits = {
+    8: "assets/portraits/mercenary-clan-covert-din-djarin-covert-238925ead61a93f68b85.webp",
   };
   for (const faction of BuilderLibrary.FACTIONS) {
     const button = node("button", "faction-choice");
     button.dataset.faction = faction.id;
     button.style.setProperty("--faction-color", faction.color);
     button.setAttribute("aria-label", "新建" + faction.name + "军表");
-    const available = Object.values(data.units).filter(
-      (u) => !u.isCounterpart && u.usage !== "counterpart" && rankOf(u, faction.id) != null,
-    );
-    const representative =
-      available.find((u) => u.name?.en === representatives[faction.id]) ||
-      available.find((u) => isUnique(u)) ||
-      available[0];
-    if (representative?.assets?.portrait) {
+    let portrait = fixedPortraits[faction.id];
+    if (!portrait) {
+      const available = Object.values(data.units).filter(
+        (u) => !u.isCounterpart && u.usage !== "counterpart" && rankOf(u, faction.id) != null,
+      );
+      const representative =
+        available.find((u) => u.name?.en === representatives[faction.id]) ||
+        available.find((u) => isUnique(u)) ||
+        available[0];
+      portrait = representative?.assets?.portrait;
+    }
+    if (portrait) {
       const image = node("img", "faction-portrait");
-      image.src = assetPath(representative.assets.portrait);
+      image.src = assetPath(portrait);
       image.alt = "";
       image.loading = "lazy";
       button.append(image);
