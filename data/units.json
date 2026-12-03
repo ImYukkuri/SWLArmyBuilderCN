@@ -1,6 +1,6 @@
 {
   "schema": "swl-unit-catalog/v2",
-  "updatedAt": "2026-12-02T09:58:40.641300+00:00",
+  "updatedAt": "2026-12-03T04:17:14.325389+00:00",
   "definitions": "catalog-definitions.json",
   "referenceVersion": "2026.11.04.0",
   "units": [
@@ -10673,6 +10673,12 @@
         {
           "id": "master_of_the_force",
           "value": 1
+        },
+        {
+          "id": "tempted",
+          "value": null,
+          "parameter": null,
+          "action": "none"
         }
       ],
       "weapons": [
@@ -13425,6 +13431,12 @@
         {
           "id": "master_of_the_force",
           "value": 1
+        },
+        {
+          "id": "soresu_mastery",
+          "value": null,
+          "parameter": null,
+          "action": "none"
         }
       ],
       "weapons": [
@@ -14849,6 +14861,12 @@
         },
         {
           "id": "immune_pierce"
+        },
+        {
+          "id": "makashi_mastery",
+          "value": null,
+          "parameter": null,
+          "action": "none"
         }
       ],
       "weapons": [
@@ -26742,6 +26760,12 @@
         {
           "id": "master_of_the_force",
           "value": 1
+        },
+        {
+          "id": "speeder",
+          "value": 1,
+          "parameter": null,
+          "action": "none"
         }
       ],
       "weapons": [
