@@ -1,7 +1,7 @@
 {
   "schema": "swl-upgrades/v1",
   "referenceVersion": "2026.11.04.0",
-  "updatedAt": "2026-11-22T10:39:22.306611+00:00",
+  "updatedAt": "2026-12-02T09:49:01.350812+00:00",
   "cards": [
     {
       "id": "21b-medical-droid",
@@ -8539,8 +8539,8 @@
       ],
       "weapons": [],
       "assets": {
-        "front": "assets/upgrade-cards/clone-boil.webp",
-        "thumbnail": "assets/thumbnails/upgrade-cards/clone-boil-eac073d2fa46.webp"
+        "front": "assets/upgrade-cards/clone-boil-front-f15c1d91d6eb.webp",
+        "thumbnail": "assets/thumbnails/upgrade-cards/clone-boil-front-f15c1d91d6eb-593c0754e0de.webp"
       },
       "rules": {
         "unavailableWith": [
@@ -9972,15 +9972,12 @@
         }
       ],
       "assets": {
-        "front": "assets/upgrade-cards/clone-rex.webp",
-        "thumbnail": "assets/thumbnails/upgrade-cards/clone-rex-eaa3e747558d.webp"
+        "front": "assets/upgrade-cards/clone-rex-front-138df1f51e3c.webp",
+        "thumbnail": "assets/thumbnails/upgrade-cards/clone-rex-front-138df1f51e3c-e92b6cc0745b.webp"
       },
       "rules": {
         "unavailableWith": [
           "Clone Captain Rex"
-        ],
-        "requiresTier": [
-          2
         ],
         "unique": true,
         "limit": 1,
@@ -9997,7 +9994,11 @@
         ],
         "locallyUnique": true,
         "unavailableWithIds": [
-          "Clone Captain Rex"
+          "Clone Captain Rex",
+          {
+            "id": "50",
+            "propertyName": "units"
+          }
         ],
         "slotGrants": [
           {
@@ -14008,8 +14009,8 @@
         }
       ],
       "assets": {
-        "front": "assets/upgrade-cards/del-meeko.webp",
-        "thumbnail": "assets/thumbnails/upgrade-cards/del-meeko-4922bd75b968.webp"
+        "front": "assets/upgrade-cards/del-meeko-front-2c12f74850a3.webp",
+        "thumbnail": "assets/thumbnails/upgrade-cards/del-meeko-front-2c12f74850a3-4332373953e2.webp"
       },
       "rules": {
         "unavailableWith": [
@@ -15685,8 +15686,8 @@
         }
       ],
       "assets": {
-        "front": "assets/upgrade-cards/echo-arc.webp",
-        "thumbnail": "assets/thumbnails/upgrade-cards/echo-arc-a1bf8b48702a.webp"
+        "front": "assets/upgrade-cards/echo-arc-front-9359687b4c40.webp",
+        "thumbnail": "assets/thumbnails/upgrade-cards/echo-arc-front-9359687b4c40-061f8b091950.webp"
       },
       "rules": {
         "unavailableWith": [
@@ -18064,8 +18065,8 @@
         }
       ],
       "assets": {
-        "front": "assets/upgrade-cards/fives.webp",
-        "thumbnail": "assets/thumbnails/upgrade-cards/fives-5a71bbbbc46e.webp"
+        "front": "assets/upgrade-cards/fives-front-a7b4ea961ccc.webp",
+        "thumbnail": "assets/thumbnails/upgrade-cards/fives-front-a7b4ea961ccc-cb5322eb2657.webp"
       },
       "rules": {
         "unavailableWith": [
@@ -18180,7 +18181,7 @@
         ]
       },
       "requirementsText": [
-        "曼达洛步兵限定"
+        "曼达洛士兵限定"
       ],
       "keywords": [],
       "weapons": [
@@ -18255,20 +18256,21 @@
         ],
         "verification": "text_matched",
         "condition": {
-          "field": "unit.unitTypeId",
+          "field": "unit.unitSubtypeId",
           "op": "eq",
-          "value": 9
+          "value": "mandalorian_trooper"
         },
         "ocrEvidence": {
           "file": "work/upgrade-restrictions/ocr-v3.json",
           "key": "flame-projector",
-          "textSimilarity": 1.0,
+          "textSimilarity": 1,
           "containsIcons": false,
           "iconsVerified": false,
           "imageSha256": "744a3a332ec0469aadb9b65c67430cf7be5ebffde926dd98a89f8231dea31680"
         },
         "image": "assets/upgrade-cards/flame-projector.webp"
-      }
+      },
+      "usageMode": "expend"
     },
     {
       "id": "fleet-barrage",
@@ -18825,9 +18827,7 @@
         "en": "•Jedi Training, Force Adept",
         "zh": "绝地训练，原力精通"
       },
-      "actionTypes": [
-        "action"
-      ],
+      "actionTypes": [],
       "points": 2,
       "slotIds": [
         10
@@ -24307,8 +24307,8 @@
         }
       ],
       "assets": {
-        "front": "assets/upgrade-cards/gideon-hask.webp",
-        "thumbnail": "assets/thumbnails/upgrade-cards/gideon-hask-7609b39353f9.webp"
+        "front": "assets/upgrade-cards/gideon-hask-front-7b234be53e66.webp",
+        "thumbnail": "assets/thumbnails/upgrade-cards/gideon-hask-front-7b234be53e66-a4bf23390937.webp"
       },
       "rules": {
         "unavailableWith": [
@@ -32106,9 +32106,7 @@
         "en": "•Jedi Training, Master Duelist",
         "zh": "绝地训练，决斗大师"
       },
-      "actionTypes": [
-        "action"
-      ],
+      "actionTypes": [],
       "points": 5,
       "slotIds": [
         10
@@ -32231,7 +32229,7 @@
       "numericId": 273,
       "name": {
         "en": "Mertalizer Dark Trooper",
-        "zh": "粉碎炮黑暗士兵"
+        "zh": "巨刃黑暗士兵"
       },
       "actionTypes": [],
       "points": 30,
@@ -32244,7 +32242,7 @@
           "Add 1 Mertalizer Dark Trooper miniature."
         ],
         "zh": [
-          "加入1个粉碎炮黑暗士兵模型。"
+          "加入1个巨刃黑暗士兵模型。"
         ]
       },
       "requirementsText": [
@@ -32255,7 +32253,7 @@
         {
           "name": {
             "en": "Mertalizer",
-            "zh": "粉碎炮"
+            "zh": "粉碎巨刃"
           },
           "range": {
             "min": 0,
@@ -32328,7 +32326,7 @@
         "ocrEvidence": {
           "file": "work/upgrade-restrictions/ocr-v3.json",
           "key": "mertalizer",
-          "textSimilarity": 1.0,
+          "textSimilarity": 1,
           "containsIcons": false,
           "iconsVerified": false,
           "imageSha256": "ced8a0919f5aeb0f3276ed4ad07d54dadd4e4150971578162c21e67ce83840b5"
@@ -37983,9 +37981,6 @@
         "thumbnail": "assets/thumbnails/upgrade-cards/rebel-z6-e23584515bd1.webp"
       },
       "rules": {
-        "availableIn": [
-          6
-        ],
         "unique": false,
         "slotTypes": [
           4
@@ -38025,10 +38020,10 @@
         ],
         "verification": "text_matched",
         "condition": {
-          "field": "unit.upstreamId",
+          "field": "unit.name",
           "op": "in",
           "value": [
-            "6"
+            "Rebel Troopers 义军士兵"
           ]
         },
         "ocrEvidence": {
@@ -41424,7 +41419,7 @@
       "numericId": 349,
       "name": {
         "en": "SM-9 Frag Launcher Dark Trooper",
-        "zh": "SM-9破片发射器黑暗士兵"
+        "zh": "SM-9破片弹发射器黑暗士兵"
       },
       "actionTypes": [],
       "points": 40,
@@ -41438,7 +41433,7 @@
           "Trooper miniature."
         ],
         "zh": [
-          "加入1个SM-9破片发射器黑暗士兵模型。"
+          "加入1个SM-9破片弹发射器黑暗士兵模型。"
         ]
       },
       "requirementsText": [
@@ -41449,7 +41444,7 @@
         {
           "name": {
             "en": "SM-9 Frag Launcher",
-            "zh": "SM-9 破片发射器"
+            "zh": "SM-9 破片弹发射器"
           },
           "range": {
             "min": 1,
@@ -41529,13 +41524,14 @@
         "ocrEvidence": {
           "file": "work/upgrade-restrictions/ocr-v3.json",
           "key": "sm-9-frag",
-          "textSimilarity": 1.0,
+          "textSimilarity": 1,
           "containsIcons": false,
           "iconsVerified": false,
           "imageSha256": "ac8d3374b85eb11748b3e2f747b9eee698bc2e3311879a96931ad052792dce13"
         },
         "image": "assets/upgrade-cards/sm-9-frag.webp"
-      }
+      },
+      "usageMode": "exhaust"
     },
     {
       "id": "snow-flame",
@@ -54150,8 +54146,8 @@
       ],
       "weapons": [],
       "assets": {
-        "front": "assets/upgrade-cards/waxer.webp",
-        "thumbnail": "assets/thumbnails/upgrade-cards/waxer-6f06e391eb18.webp"
+        "front": "assets/upgrade-cards/waxer-front-940a37f9d5e3.webp",
+        "thumbnail": "assets/thumbnails/upgrade-cards/waxer-front-940a37f9d5e3-4934c900774e.webp"
       },
       "rules": {
         "unavailableWith": [
@@ -58803,7 +58799,7 @@
       },
       "name": {
         "en": "Veteran Operators",
-        "zh": "老练特战队员"
+        "zh": "老兵干员"
       },
       "points": 8,
       "actionTypes": [],
@@ -58819,10 +58815,7 @@
           "When this unit uses Marksman, it may spend tokens from this card as if it had those tokens."
         ],
         "zh": [
-          "具有配备要求的单位不能装备此升级。",
-          "第一个激活阶段开始时，在此卡上放置2个瞄准标记。",
-          "本单位{@icon.range-2}内的敌方单位队长被击败时，在将该模型移出战场前，在此卡上放置1个瞄准标记。",
-          "本单位使用神枪手时，可以花费此卡上的标记，如同本单位拥有这些标记。"
+          "第一个激活阶段开始时，在此卡上放置2个瞄准标记。本单位{@icon.range-2}内的敌方单位队长被击败时，在将该模型移出战场前，在此卡上放置1个瞄准标记。本单位使用神枪手时，可以花费此卡上的标记，如同本单位拥有这标记。"
         ]
       },
       "requirementsText": [
@@ -58873,8 +58866,8 @@
         "zhReview": "needs_review"
       },
       "assets": {
-        "front": "assets/upgrade-cards/veteran-operators-nov2026.webp",
-        "thumbnail": "assets/thumbnails/upgrade-cards/veteran-operators-nov2026-6228eb55963c.webp"
+        "front": "assets/upgrade-cards/veteran-operators-front-9647c21311f9.webp",
+        "thumbnail": "assets/thumbnails/upgrade-cards/veteran-operators-front-9647c21311f9-8ef3f9cf0401.webp"
       }
     },
     {

@@ -225,7 +225,9 @@
       "id": "helmet",
       "sourceId": 25,
       "kind": "category",
-      "aliases": ["头盔"],
+      "aliases": [
+        "头盔"
+      ],
       "name": {
         "en": "Helmet",
         "zh": "氏族"
@@ -6015,7 +6017,8 @@
             "command-improvised",
             "unseen-saboteur",
             "reluctant-hero",
-            "training-strike-team-leader"
+            "training-strike-team-leader",
+            "k2s0-blaster"
           ]
         },
         "ruleGroups": [],

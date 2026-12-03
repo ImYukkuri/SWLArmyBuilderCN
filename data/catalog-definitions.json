@@ -418,7 +418,7 @@
       "summary": "激活结束时，重置最多X张横置的原力升级卡。",
       "full": "当带有原力大师X关键词的单位结束它的激活时， 它可以重置它的最多X张横置的原力 【图标】升级卡牌。",
       "timing": [
-        "activation"
+        "activation_end"
       ],
       "upstreamIds": [
         28
@@ -3770,8 +3770,8 @@
         "zh": "攀爬专家"
       },
       "actionTypes": null,
-      "summary": "",
-      "full": "",
+      "summary": "可以攀爬高度2的地形",
+      "full": "当一个带有攀爬专家词条的单位进行攀爬行动时，他可以垂直移动超过2的高度。",
       "timing": [],
       "status": "needs_review"
     },
@@ -16306,7 +16306,8 @@
                     "values": [
                       "republic-jedi-barc",
                       "republic-jedi-knight",
-                      "republic-jedi-knight-general"
+                      "republic-jedi-knight-general",
+                      "rebels-luke-skywalker-jedi"
                     ]
                   }
                 ]
@@ -16347,7 +16348,8 @@
                     "values": [
                       "republic-jedi-barc",
                       "republic-jedi-knight",
-                      "republic-jedi-knight-general"
+                      "republic-jedi-knight-general",
+                      "rebels-luke-skywalker-jedi"
                     ]
                   }
                 ]
@@ -26144,7 +26146,7 @@
       }
     }
   ],
-  "updatedAt": "2026-11-21T03:53:30.644741+00:00",
+  "updatedAt": "2026-12-02T09:33:55.492581+00:00",
   "unitCategories": [
     {
       "id": "trooper",

@@ -1,6 +1,6 @@
 {
   "schema": "swl-unit-catalog/v2",
-  "updatedAt": "2026-11-22T18:56:40.521487+00:00",
+  "updatedAt": "2026-12-02T09:58:40.641300+00:00",
   "definitions": "catalog-definitions.json",
   "referenceVersion": "2026.11.04.0",
   "units": [
@@ -467,7 +467,7 @@
       "keywords": [
         {
           "id": "ai",
-          "parameter": "Attack"
+          "parameter": "攻击"
         },
         {
           "id": "armor",
@@ -482,7 +482,7 @@
         },
         {
           "id": "hover_ground",
-          "parameter": "Ground"
+          "parameter": "地面"
         },
         {
           "id": "weak_point",
@@ -508,7 +508,7 @@
           "keywords": [
             {
               "id": "fixed_front",
-              "parameter": "Front"
+              "parameter": "前方"
             }
           ]
         },
@@ -529,6 +529,16 @@
           "keywords": [
             {
               "id": "high_velocity"
+            },
+            {
+              "id": "impact",
+              "value": 2,
+              "parameter": null
+            },
+            {
+              "id": "critical",
+              "value": 2,
+              "parameter": null
             }
           ]
         }
@@ -745,13 +755,19 @@
         },
         {
           "id": "independent",
-          "parameter": "Dodge 1"
+          "parameter": "闪避 1"
         },
         {
           "id": "indomitable"
         },
         {
           "id": "jarkai_mastery"
+        },
+        {
+          "id": "relentless",
+          "value": null,
+          "parameter": null,
+          "action": "none"
         }
       ],
       "weapons": [
@@ -766,7 +782,7 @@
           },
           "dice": {
             "red": 0,
-            "black": 3,
+            "black": 8,
             "white": 0
           },
           "keywords": [
@@ -1149,10 +1165,7 @@
         },
         {
           "id": "ai",
-          "parameter": "Dopbge"
-        },
-        {
-          "id": "pending_move"
+          "parameter": "闪避 或 移动"
         },
         {
           "id": "impervious"
@@ -1288,7 +1301,7 @@
       "keywords": [
         {
           "id": "ai",
-          "parameter": "Dodge"
+          "parameter": "闪避"
         },
         {
           "id": "detachment",
@@ -1487,7 +1500,7 @@
           },
           "dice": {
             "red": 0,
-            "black": 5,
+            "black": 6,
             "white": 0
           },
           "keywords": [
@@ -1714,7 +1727,7 @@
       "keywords": [
         {
           "id": "ai",
-          "parameter": "Attack"
+          "parameter": "攻击"
         },
         {
           "id": "generator",
@@ -1741,7 +1754,7 @@
             "zh": "双管爆能枪"
           },
           "range": {
-            "min": 3,
+            "min": 0,
             "max": 3
           },
           "dice": {
@@ -1751,7 +1764,12 @@
           },
           "keywords": [
             {
-              "id": "pending_immune_deflect_sufppressive"
+              "id": "immune_deflect"
+            },
+            {
+              "id": "suppressive",
+              "value": null,
+              "parameter": null
             }
           ]
         }
@@ -1847,7 +1865,7 @@
           "id": "climbing_vehicle"
         },
         {
-          "id": "pending_expert_climber"
+          "id": "expert_climber"
         },
         {
           "id": "programmed"
@@ -2133,13 +2151,23 @@
             {
               "id": "pierce",
               "value": 1
+            },
+            {
+              "id": "ram",
+              "value": 1,
+              "parameter": null
+            },
+            {
+              "id": "scatter",
+              "value": null,
+              "parameter": null
             }
           ]
         },
         {
           "name": {
             "en": "Laser Cannon AND Pistol",
-            "zh": ""
+            "zh": "激光炮和手枪"
           },
           "range": {
             "min": 1,
@@ -2153,7 +2181,7 @@
           "keywords": [
             {
               "id": "fixed_front",
-              "parameter": "Front"
+              "parameter": "前方"
             },
             {
               "id": "impact",
@@ -2854,21 +2882,22 @@
       "keywords": [
         {
           "id": "ai",
-          "parameter": "Dobge, Move"
+          "parameter": "闪避，移动"
         },
         {
           "id": "charge"
         },
         {
           "id": "guardian",
-          "value": 2
+          "value": 2,
+          "parameter": "指挥官"
         },
         {
           "id": "immune_melee_pierce"
         },
         {
           "id": "retinue",
-          "parameter": "A"
+          "parameter": "指挥官"
         },
         {
           "id": "unhindered"
@@ -2877,8 +2906,8 @@
       "weapons": [
         {
           "name": {
-            "en": "Eiecrrostarr",
-            "zh": ""
+            "en": "Electrostaff",
+            "zh": "电杖"
           },
           "range": {
             "min": 0,
@@ -2994,7 +3023,7 @@
       "keywords": [
         {
           "id": "ai",
-          "parameter": "Dobge, Move"
+          "parameter": "闪避，移动"
         },
         {
           "id": "charge"
@@ -3003,18 +3032,20 @@
           "id": "immune_melee_pierce"
         },
         {
-          "id": "pending_special_issue_experimental_drooids",
-          "parameter": "EXPERIMENTAL DRoOIDS"
+          "id": "unhindered"
         },
         {
-          "id": "unhindered"
+          "id": "special_issue",
+          "value": null,
+          "parameter": "实验机器人部队",
+          "action": "none"
         }
       ],
       "weapons": [
         {
           "name": {
-            "en": "Ewcrrostarr",
-            "zh": ""
+            "en": "Electrostaff",
+            "zh": "电杖"
           },
           "range": {
             "min": 0,
@@ -3559,7 +3590,7 @@
         },
         {
           "id": "compel",
-          "parameter": "AX Trooper"
+          "parameter": "分离核心单位"
         },
         {
           "id": "entourage",
@@ -3581,8 +3612,8 @@
       "weapons": [
         {
           "name": {
-            "en": "Starr Of Commmmand",
-            "zh": ""
+            "en": "Staff Of Command",
+            "zh": "号令权杖"
           },
           "range": {
             "min": 0,
@@ -4145,7 +4176,7 @@
         },
         {
           "id": "pending_diirecr_a_drop_trooper_unit",
-          "parameter": "A Drop TrooPER UNIT"
+          "parameter": "核心机器人士兵"
         },
         {
           "id": "exemplar"
@@ -4431,14 +4462,11 @@
         },
         {
           "id": "ai",
-          "parameter": "Dobge"
+          "parameter": "闪避"
         },
         {
           "id": "coordinate",
-          "parameter": "Drroid Trooper"
-        },
-        {
-          "id": "pending_vehicle"
+          "parameter": "机器人士兵，载具"
         },
         {
           "id": "cover",
@@ -4466,8 +4494,8 @@
           },
           "keywords": [
             {
-              "id": "pending_fixeo_fronnt",
-              "parameter": "FronNT"
+              "id": "fixed_front",
+              "parameter": "前方"
             },
             {
               "id": "critical",
@@ -5315,7 +5343,7 @@
             "max": 0
           },
           "dice": {
-            "red": 5,
+            "red": 6,
             "black": 0,
             "white": 0
           },
@@ -7566,7 +7594,7 @@
         },
         {
           "id": "direct",
-          "parameter": "A Trooper Unit"
+          "parameter": "核心士兵"
         },
         {
           "id": "immune_melee_pierce"
@@ -7709,13 +7737,28 @@
         },
         {
           "id": "hover_ground",
-          "parameter": "AIR 2"
+          "parameter": "空中 2"
         },
         {
-          "id": "pending_immune_blast_melee_weapons"
+          "id": "immune_blast"
         },
         {
-          "id": "transport"
+          "id": "immune_melee",
+          "value": null,
+          "parameter": null,
+          "action": "none"
+        },
+        {
+          "id": "immune_range_1_weapons",
+          "value": null,
+          "parameter": null,
+          "action": "none"
+        },
+        {
+          "id": "transport",
+          "value": null,
+          "parameter": null,
+          "action": "none"
         }
       ],
       "weapons": [
@@ -7736,7 +7779,7 @@
           "keywords": [
             {
               "id": "fixed_front",
-              "parameter": "Front"
+              "parameter": "前方"
             },
             {
               "id": "impact",
@@ -8852,7 +8895,7 @@
       "keywords": [
         {
           "id": "coordinate",
-          "parameter": "Emmplacement Trooper"
+          "parameter": "炮兵士兵"
         },
         {
           "id": "prepared_position"
@@ -9820,7 +9863,7 @@
       "keywords": [
         {
           "id": "aid",
-          "parameter": "Clone Trooper"
+          "parameter": "克隆人士兵"
         },
         {
           "id": "command_vehicle",
@@ -9845,8 +9888,8 @@
       "weapons": [
         {
           "name": {
-            "en": "Liutsager",
-            "zh": ""
+            "en": "Lightsaber",
+            "zh": "光剑"
           },
           "range": {
             "min": 0,
@@ -9859,12 +9902,22 @@
           },
           "keywords": [
             {
-              "id": "pending_er_2_overrun_1",
+              "id": "overrun",
               "value": 1
             },
             {
               "id": "pierce",
               "value": 1
+            },
+            {
+              "id": "impact",
+              "value": 2,
+              "parameter": null
+            },
+            {
+              "id": "scatter",
+              "value": null,
+              "parameter": null
             }
           ]
         },
@@ -9884,8 +9937,8 @@
           },
           "keywords": [
             {
-              "id": "pending_foxep_front",
-              "parameter": "FRONT"
+              "id": "fixed_front",
+              "parameter": "前方"
             },
             {
               "id": "lethal",
@@ -10008,8 +10061,8 @@
       "weapons": [
         {
           "name": {
-            "en": "Munoi's Lihtsaser",
-            "zh": ""
+            "en": "Mundi's Lightsaber",
+            "zh": "蒙迪的光剑"
           },
           "range": {
             "min": 0,
@@ -10022,12 +10075,17 @@
           },
           "keywords": [
             {
-              "id": "pending_mpact_2_lethal_1",
-              "value": 1
+              "id": "impact",
+              "value": 2
             },
             {
               "id": "pierce",
               "value": 1
+            },
+            {
+              "id": "lethal",
+              "value": 1,
+              "parameter": null
             }
           ]
         }
@@ -10124,7 +10182,7 @@
         },
         {
           "id": "compel",
-          "parameter": "A Trooper"
+          "parameter": "核心士兵"
         },
         {
           "id": "deflect"
@@ -10143,8 +10201,8 @@
       "weapons": [
         {
           "name": {
-            "en": "Winou's Lightsaberr",
-            "zh": ""
+            "en": "Windu's Lightsaber",
+            "zh": "温杜的光剑"
           },
           "range": {
             "min": 0,
@@ -10169,7 +10227,7 @@
         {
           "name": {
             "en": "Force Crush",
-            "zh": ""
+            "zh": "原力碾压"
           },
           "range": {
             "min": 1,
@@ -10185,7 +10243,7 @@
               "id": "blast"
             },
             {
-              "id": "pending_immobilize_1",
+              "id": "immobilize",
               "value": 1
             },
             {
@@ -10283,7 +10341,13 @@
         },
         {
           "id": "associate",
-          "parameter": "Anakin Skywalker"
+          "parameter": "安纳金·天行者 / Anakin Skywalker",
+          "parameterRefs": [
+            {
+              "kind": "nameIdentity",
+              "id": "anakin-skywalker"
+            }
+          ]
         },
         {
           "id": "deflect"
@@ -10293,7 +10357,7 @@
         },
         {
           "id": "independent",
-          "parameter": "Recover"
+          "parameter": "恢复"
         },
         {
           "id": "scout",
@@ -10428,7 +10492,7 @@
         },
         {
           "id": "independent",
-          "parameter": "AIM 2 OR Surge 2"
+          "parameter": "瞄准2 或 激增2"
         },
         {
           "id": "immune_pierce"
@@ -11121,7 +11185,7 @@
           "id": "climbing_vehicle"
         },
         {
-          "id": "pending_expert_climber"
+          "id": "expert_climber"
         },
         {
           "id": "scout",
@@ -13216,13 +13280,25 @@
         },
         {
           "id": "hover_ground",
-          "parameter": "AIR 2"
+          "parameter": "空中 2"
         },
         {
-          "id": "pending_immune_blast_melee_weapons"
+          "id": "immune_blast"
         },
         {
-          "id": "transport"
+          "id": "immune_melee"
+        },
+        {
+          "id": "immune_range_1_weapons",
+          "value": null,
+          "parameter": null,
+          "action": "none"
+        },
+        {
+          "id": "transport",
+          "value": null,
+          "parameter": null,
+          "action": "none"
         }
       ],
       "weapons": [
@@ -13243,7 +13319,7 @@
           "keywords": [
             {
               "id": "pending_fixep_front",
-              "parameter": "FRONT"
+              "parameter": "前方"
             },
             {
               "id": "impact",
@@ -13598,9 +13674,9 @@
       "unitTypeId": 6,
       "keywords": [
         {
-          "id": "pending_a_reppairr_2_capacity_2",
+          "id": "repair",
           "value": 2,
-          "parameter": "CAPACITY 2",
+          "parameter": "容量2",
           "action": "action"
         },
         {
@@ -14635,11 +14711,11 @@
         },
         {
           "id": "direct",
-          "parameter": "Clone Trooper Infantry"
+          "parameter": "克隆人士兵"
         },
         {
-          "id": "immune_range_1_weapons",
-          "parameter": "Pierce"
+          "id": "immune_pierce",
+          "parameter": null
         }
       ],
       "weapons": [
@@ -14759,8 +14835,8 @@
           "action": "action"
         },
         {
-          "id": "pending_ain_non_3_unit",
-          "parameter": "NoN-3 UNIT"
+          "id": "aid",
+          "parameter": "非共和国单位"
         },
         {
           "id": "allies_of_convenience"
@@ -14915,7 +14991,7 @@
         },
         {
           "id": "independent",
-          "parameter": "AIM 1"
+          "parameter": "瞄准 1"
         },
         {
           "id": "precise",
@@ -15643,7 +15719,7 @@
         },
         {
           "id": "this_is_the_way",
-          "parameter": "Move 1 Or Recover 2"
+          "parameter": "移动 1 或 恢复 2"
         }
       ],
       "weapons": [
@@ -16974,7 +17050,7 @@
         },
         {
           "id": "entourage",
-          "parameter": "Clan Wren Veterans",
+          "parameter": "雷恩氏族老兵 / Clan Wren Veterans",
           "parameterRefs": [
             {
               "kind": "nameIdentity",
@@ -16988,6 +17064,18 @@
         {
           "id": "inspire",
           "value": 1
+        },
+        {
+          "id": "nimble",
+          "value": null,
+          "parameter": null,
+          "action": "none"
+        },
+        {
+          "id": "we_fight_for_our_family",
+          "value": null,
+          "parameter": null,
+          "action": "none"
         }
       ],
       "weapons": [
@@ -17056,6 +17144,15 @@
         2,
         12,
         3
+      ],
+      "legacySlotIndexMap": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        0
       ],
       "stats": {
         "models": 1,
@@ -17236,15 +17333,6 @@
       "equipSlotIds": [
         "doctrine",
         "armament"
-      ],
-      "legacySlotIndexMap": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        0
       ]
     },
     {
@@ -17268,6 +17356,16 @@
         2,
         12,
         3
+      ],
+      "legacySlotIndexMap": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        0
       ],
       "stats": {
         "models": 1,
@@ -17419,16 +17517,6 @@
       "equipSlotIds": [
         "doctrine",
         "armament"
-      ],
-      "legacySlotIndexMap": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        0
       ]
     },
     {
@@ -17449,6 +17537,13 @@
         1,
         10,
         3
+      ],
+      "legacySlotIndexMap": [
+        1,
+        2,
+        3,
+        4,
+        0
       ],
       "stats": {
         "models": 5,
@@ -17566,14 +17661,7 @@
       ],
       "unitCategoryId": "trooper",
       "unitSubtypeId": "mandalorian_trooper",
-      "nameIdentityId": "mandalorian-initiates",
-      "legacySlotIndexMap": [
-        1,
-        2,
-        3,
-        4,
-        0
-      ]
+      "nameIdentityId": "mandalorian-initiates"
     },
     {
       "id": "mercenary-creedless-mandalorian-warriors-corps",
@@ -17595,6 +17683,15 @@
         2,
         12,
         3
+      ],
+      "legacySlotIndexMap": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        0
       ],
       "stats": {
         "models": 5,
@@ -17637,9 +17734,6 @@
       "rankId": 2,
       "unitTypeId": 9,
       "keywords": [
-        {
-          "id": "pending_wee_av"
-        },
         {
           "id": "jump",
           "value": 2,
@@ -17728,16 +17822,7 @@
       ],
       "unitCategoryId": "trooper",
       "unitSubtypeId": "mandalorian_trooper",
-      "nameIdentityId": "mandalorian-warriors",
-      "legacySlotIndexMap": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        0
-      ]
+      "nameIdentityId": "mandalorian-warriors"
     },
     {
       "id": "mercenary-creedless-mandalorian-warriors-support",
@@ -17761,6 +17846,14 @@
         10,
         2,
         3
+      ],
+      "legacySlotIndexMap": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        0
       ],
       "stats": {
         "models": 4,
@@ -17803,9 +17896,6 @@
       "rankId": 4,
       "unitTypeId": 9,
       "keywords": [
-        {
-          "id": "pending_we_av"
-        },
         {
           "id": "jump",
           "value": 2,
@@ -17907,15 +17997,7 @@
       ],
       "unitCategoryId": "trooper",
       "unitSubtypeId": "mandalorian_trooper",
-      "nameIdentityId": "mandalorian-warriors",
-      "legacySlotIndexMap": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        0
-      ]
+      "nameIdentityId": "mandalorian-warriors"
     },
     {
       "id": "mercenary-ewoks-c3po-golden",
@@ -18996,7 +19078,7 @@
         },
         {
           "id": "independent",
-          "parameter": "AIM 1"
+          "parameter": "瞄准 1"
         }
       ],
       "weapons": [
@@ -20097,7 +20179,7 @@
         },
         {
           "id": "independent",
-          "parameter": "AIM 1 OR Dopge 1"
+          "parameter": "瞄准 1 或 闪避 1"
         },
         {
           "id": "reinforcements"
@@ -20281,7 +20363,7 @@
         },
         {
           "id": "independent",
-          "parameter": "AIM 1"
+          "parameter": "瞄准 1"
         },
         {
           "id": "self_preservation"
@@ -20367,7 +20449,7 @@
       ],
       "stats": {
         "models": 1,
-        "wounds": 19,
+        "wounds": 10,
         "courage": null,
         "resilience": 6,
         "speed": 1,
@@ -20950,7 +21032,7 @@
         {
           "name": {
             "en": "Gaderffii Stick",
-            "zh": ""
+            "zh": "Gaderffii战棍"
           },
           "range": {
             "min": 0,
@@ -21116,7 +21198,7 @@
         {
           "name": {
             "en": "Boot Spikes",
-            "zh": ""
+            "zh": "靴刺"
           },
           "range": {
             "min": 0,
@@ -21132,7 +21214,7 @@
         {
           "name": {
             "en": "Integrated Rockets",
-            "zh": ""
+            "zh": "内置火箭弹"
           },
           "range": {
             "min": 1,
@@ -21222,7 +21304,7 @@
         "en": "Trandoshan Terror",
         "zh": "特兰多沙恐怖猎手"
       },
-      "points": 105,
+      "points": 96,
       "upgradeSlots": [
         10,
         10,
@@ -21341,10 +21423,6 @@
             "white": 4
           },
           "keywords": [
-            {
-              "id": "pierce",
-              "value": 1
-            },
             {
               "id": "suppressive"
             }
@@ -22499,7 +22577,7 @@
           "id": "climbing_vehicle"
         },
         {
-          "id": "pending_expert_climber"
+          "id": "expert_climber"
         },
         {
           "id": "scout",
@@ -23468,8 +23546,8 @@
       "weapons": [
         {
           "name": {
-            "en": "Srampeoe",
-            "zh": ""
+            "en": "Stampede",
+            "zh": "践踏"
           },
           "range": {
             "min": 0,
@@ -23489,8 +23567,8 @@
         },
         {
           "name": {
-            "en": "Haann's DL-44 Blaster",
-            "zh": ""
+            "en": "Han's DL-44 Blaster",
+            "zh": "汉的DL-44爆能枪"
           },
           "range": {
             "min": 0,
@@ -23876,7 +23954,7 @@
       "keywords": [
         {
           "id": "guidance",
-          "parameter": "A Trooper Unit",
+          "parameter": "核心士兵单位",
           "action": "action"
         },
         {
@@ -25731,7 +25809,7 @@
         {
           "name": {
             "en": "Det Packs",
-            "zh": "爆破背包"
+            "zh": "炸药包"
           },
           "range": {
             "min": 0,
@@ -25892,8 +25970,8 @@
       "weapons": [
         {
           "name": {
-            "en": "Brawe",
-            "zh": ""
+            "en": "Brawl",
+            "zh": "搏斗"
           },
           "range": {
             "min": 0,
