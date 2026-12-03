@@ -1,6 +1,6 @@
 {
   "schema": "swl-unit-catalog/v2",
-  "updatedAt": "2026-12-03T04:17:14.325389+00:00",
+  "updatedAt": "2026-12-03T04:25:11.597420+00:00",
   "definitions": "catalog-definitions.json",
   "referenceVersion": "2026.11.04.0",
   "units": [
@@ -487,7 +487,7 @@
         {
           "id": "weak_point",
           "value": 2,
-          "parameter": "Rear"
+          "parameter": "后方"
         }
       ],
       "weapons": [
@@ -10362,6 +10362,12 @@
         {
           "id": "scout",
           "value": 1
+        },
+        {
+          "id": "shien_mastery",
+          "value": null,
+          "parameter": null,
+          "action": "none"
         }
       ],
       "weapons": [
