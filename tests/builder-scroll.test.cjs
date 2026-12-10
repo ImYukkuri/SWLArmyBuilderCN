@@ -1908,14 +1908,27 @@ test('manual roster save promotes a draft and autosave protects the existing arc
   await page.locator('#save-roster').click();
   const name = page.locator('#roster-name');
   await name.fill('Edited roster');
-  await name.blur();
   assert.equal(await page.locator('#save-state').innerText(),'草稿 · 自动保存');
-  const snapshot = await page.evaluate(archiveId => ({
-    name:BuilderLibrary.read(localStorage).records.find(r => r.id === archiveId).name,
-    draftId:activeRecord.id,
-  }),archiveId);
+  const snapshot = await page.evaluate(archiveId => {
+    const {records} = BuilderLibrary.read(localStorage);
+    return {
+      name:records.find(r => r.id === archiveId).name,
+      draftId:activeRecord.id,
+      draftName:records.find(r => r.id === activeRecord.id)?.name,
+      unitCount:army.units.length,
+    };
+  },archiveId);
   assert.equal(snapshot.name,'Scroll regression');
   assert.notEqual(snapshot.draftId,archiveId);
+  assert.equal(snapshot.draftName,'Edited roster','typing saves the draft before the input loses focus');
+  await page.reload();
+  await page.locator('#editor-page').waitFor();
+  assert.equal(await name.inputValue(),'Edited roster');
+  assert.equal(await page.evaluate(() => activeRecord.id),snapshot.draftId);
+  assert.equal(await page.evaluate(() => army.units.length),snapshot.unitCount);
+  await page.goto(base);
+  await page.locator('#draft-rosters').getByRole('button',{name:'打开军表 Edited roster',exact:true}).click();
+  assert.equal(await page.evaluate(() => activeRecord.id),snapshot.draftId);
   await page.locator('#save-roster').click();
   assert.equal(await page.evaluate(() => activeRecord.id),archiveId);
   await page.locator('#back-library').click();

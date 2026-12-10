@@ -423,6 +423,7 @@ function renderEditor() {
   UpgradeFaces.normalizeArmy(army, data);
   army.mode = BuilderLibrary.modeForPoints(army.pointsLimit);
   BuilderLibrary.normalizeCommandSlots(army, data);
+  save();
   commandQuery = RulesCore.commandContext(army,data);
   const report = RulesCore.validateArmy(army, data);
   invalidUnitIds = invalidMarks(report).units;
@@ -447,7 +448,6 @@ function renderEditor() {
     army.units.length && army.units.every((i) => cardView.expanded.has(i.instanceId))
       ? "全部收起"
       : "全部展开";
-  save();
 }
 function duplicateGroup(group) {
   const result = BuilderModel.duplicate(army, data, group.instances[0].instanceId, uid);

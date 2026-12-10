@@ -368,7 +368,7 @@ function wireLibrary() {
   $("#roster-name").oninput = () => {
     if (!activeRecord) return;
     activeRecord.name = $("#roster-name").value;
-    $("#save-state").textContent = "名称待保存";
+    saveActiveRoster();
   };
   $("#roster-name").onchange = () => {
     saveActiveRoster();
@@ -399,6 +399,7 @@ function wireLibrary() {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && activeRecord) saveActiveRoster();
   });
+  window.addEventListener("pagehide", () => saveActiveRoster());
 }
 wireEditor();
 wireLibrary();
