@@ -1,7 +1,7 @@
 {
   "schema": "swl-upgrades/v1",
   "referenceVersion": "2026.11.04.0",
-  "updatedAt": "2026-12-02T09:49:01.350812+00:00",
+  "updatedAt": "2026-12-14T09:03:20.992872+00:00",
   "cards": [
     {
       "id": "21b-medical-droid",
@@ -1023,7 +1023,7 @@
         "ocrEvidence": {
           "file": "work/upgrade-restrictions/ocr-v3.json",
           "key": "airspeeder-harpoon",
-          "textSimilarity": 1.0,
+          "textSimilarity": 1,
           "containsIcons": false,
           "iconsVerified": false,
           "imageSha256": "ebfd34ef6fe0e34439be3ed782e2c5ce529b6db2294e8a2746fa4f55f5aa75ac"
@@ -2074,15 +2074,11 @@
           "{@icon.rank-special-forces} BX-Commando Droids Only.",
           "Add 1 Asajj Ventress miniature.",
           "This unit loses AI and gains 1 {@icon.slot-heavy} upgrade",
-          "icon, Charge, and Demoralize 1.",
-          "When this unit attacks, during the Form",
-          "Attack Pool step, it may upgrade up to 4 of",
-          "its attack dice if the defending unit is",
-          "Suppressed or Panicked.",
+          "icon, Charge, Demoralize 1, and Vicious 2.",
           "Leader. Sidearm: Melee, Ranged."
         ],
         "zh": [
-          "仅限B1战斗机器人或{@icon.rank-special-forces}BX突击机器人。加入1个阿萨吉·文崔斯模型。本单位失去AI，获得1个{@icon.slot-heavy}升级图标、冲锋及震慑1。本单位攻击时，在组成攻击池步骤，若防御单位被压制或恐慌，可以升级最多4枚攻击骰。队长。随身武器：近战、远程。"
+          "仅限B1战斗机器人或{@icon.rank-special-forces}BX突击机器人。加入1个阿萨吉·文崔斯模型。本单位失去AI，获得1个{@icon.slot-heavy}升级图标、冲锋、震慑1、恶毒2。队长。随身武器：近战、远程。"
         ]
       },
       "requirementsText": [],
@@ -2101,6 +2097,11 @@
         },
         {
           "id": "leader"
+        },
+        {
+          "id": "vicious",
+          "value": 2,
+          "parameter": null
         }
       ],
       "weapons": [
@@ -2134,8 +2135,8 @@
         }
       ],
       "assets": {
-        "front": "assets/upgrade-cards/asajj-heavy.webp",
-        "thumbnail": "assets/thumbnails/upgrade-cards/asajj-heavy-346ff60bc571.webp"
+        "front": "assets/upgrade-cards/asajj-heavy-front-1eef0e6ac07d.webp",
+        "thumbnail": "assets/thumbnails/upgrade-cards/asajj-heavy-front-1eef0e6ac07d-cacdb6cba027.webp"
       },
       "rules": {
         "availableIn": [
@@ -38366,9 +38367,6 @@
         "thumbnail": "assets/thumbnails/upgrade-cards/riot-squad-kx-671194773377.webp"
       },
       "rules": {
-        "availableIn": [
-          25967
-        ],
         "unique": false,
         "slotTypes": [
           4
@@ -38408,11 +38406,9 @@
         ],
         "verification": "text_matched",
         "condition": {
-          "field": "unit.upstreamId",
-          "op": "in",
-          "value": [
-            "25967"
-          ]
+          "field": "unit.nameIdentityId",
+          "op": "eq",
+          "value": "stormtrooper-riot-squad"
         },
         "ocrEvidence": {
           "file": "work/upgrade-restrictions/ocr-v3.json",

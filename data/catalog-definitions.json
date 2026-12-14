@@ -3671,12 +3671,14 @@
       "id": "tow_cable",
       "name": {
         "en": "tow_cable",
-        "zh": "牵引索"
+        "zh": "拖缆"
       },
       "actionTypes": null,
-      "summary": "",
-      "full": "",
-      "timing": [],
+      "summary": "武器对载具造成伤害后，攻击方对防御载具进行一次转向并让他获得1个限制移动标记",
+      "full": "当载具从攻击池中拥有拖缆的攻击承受1点或更多伤害后，攻击玩家用该载具进行一次转向，然后它获得1个限制移动标记。",
+      "timing": [
+        "attack"
+      ],
       "status": "needs_review"
     },
     {
@@ -26146,7 +26148,7 @@
       }
     }
   ],
-  "updatedAt": "2026-12-02T09:33:55.492581+00:00",
+  "updatedAt": "2026-12-07T10:13:00.595072+00:00",
   "unitCategories": [
     {
       "id": "trooper",

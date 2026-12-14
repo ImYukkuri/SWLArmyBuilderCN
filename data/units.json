@@ -1,6 +1,6 @@
 {
   "schema": "swl-unit-catalog/v2",
-  "updatedAt": "2026-12-03T04:25:11.597420+00:00",
+  "updatedAt": "2026-12-10T03:22:06.735429+00:00",
   "definitions": "catalog-definitions.json",
   "referenceVersion": "2026.11.04.0",
   "units": [
@@ -5725,7 +5725,7 @@
       "keywords": [
         {
           "id": "detachment",
-          "parameter": "Shoretroopers",
+          "parameter": "岸防士兵",
           "parameterRefs": [
             {
               "kind": "unit",
@@ -5734,7 +5734,7 @@
           ]
         },
         {
-          "id": "pending_fire_support"
+          "id": "fire_support"
         },
         {
           "id": "full_pivot"
@@ -5756,7 +5756,7 @@
             "zh": "E-22爆能步枪"
           },
           "range": {
-            "min": 3,
+            "min": 0,
             "max": 3
           },
           "dice": {
@@ -5786,6 +5786,16 @@
             },
             {
               "id": "suppressive"
+            },
+            {
+              "id": "fixed_front",
+              "value": null,
+              "parameter": "前方"
+            },
+            {
+              "id": "critical",
+              "value": 1,
+              "parameter": null
             }
           ]
         }
@@ -5937,6 +5947,16 @@
             {
               "id": "fixed_front",
               "parameter": "Front: Cumbersome"
+            },
+            {
+              "id": "impact",
+              "value": 1,
+              "parameter": null
+            },
+            {
+              "id": "cumbersome",
+              "value": null,
+              "parameter": null
             }
           ]
         }
@@ -24739,7 +24759,7 @@
       "keywords": [
         {
           "id": "detachment",
-          "parameter": "Rebel Veterans",
+          "parameter": "义军老兵",
           "parameterRefs": [
             {
               "kind": "unit",
@@ -24748,10 +24768,10 @@
           ]
         },
         {
-          "id": "pending_fire_support"
+          "id": "fire_support"
         },
         {
-          "id": "pending_fule_pivor"
+          "id": "full_pivot"
         },
         {
           "id": "prepared_position"
@@ -24782,8 +24802,8 @@
         },
         {
           "name": {
-            "en": "Mark Il Mepium Blaster",
-            "zh": ""
+            "en": "Mark Il Medium Blaster",
+            "zh": "Mark2型中型爆能枪"
           },
           "range": {
             "min": 1,
@@ -24796,11 +24816,17 @@
           },
           "keywords": [
             {
-              "id": "pending_fixed_pras"
+              "id": "fixed_front",
+              "parameter": "前方"
             },
             {
               "id": "critical",
               "value": 2
+            },
+            {
+              "id": "cumbersome",
+              "value": null,
+              "parameter": null
             }
           ]
         }
