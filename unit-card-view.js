@@ -242,6 +242,31 @@ window.UnitCardView = (() => {
     return key === "heavy_weapon" ? "重武" : slotDefinition(key, data)?.name?.zh || key;
   }
 
+  function keywordParameter(item, data) {
+    const text = String(item.parameter ?? '').trim();
+    const refs = item.parameterRefs || (item.parameterRef ? [item.parameterRef] : []);
+    if (!refs.length) return text;
+
+    const targets = refs.map(ref => {
+      if (ref.kind === 'unit') return data.units[ref.id];
+      if (ref.kind === 'nameIdentity') return Object.values(data.units).find(u => u.nameIdentityId === ref.id);
+      const table = {unitCategory: 'unitCategories', unitSubtype: 'unitSubtypes', unitType: 'unitTypes', rank: 'ranks'}[ref.kind];
+      return data.defs[table]?.find(t => t.id === ref.id);
+    });
+    // Older forms filled English names or bilingual identity labels automatically.
+    const parts = text.split(' 或 ');
+    const automatic = parts.length === refs.length && targets.every((target, i) => {
+      const {zh, en} = target?.name || {};
+      const part = parts[i].toLowerCase();
+      return part === en?.toLowerCase() || (zh && en && part === (zh + ' / ' + en).toLowerCase());
+    });
+    if (text && !automatic) return text;
+    return targets.map((target, i) => {
+      const title = refs[i].kind === 'unit' ? named(target?.title) : '';
+      return [named(target?.name) || refs[i].id, title].filter(Boolean).join(' · ');
+    }).join(' 或 ');
+  }
+
   function create({getData, openRule, cardView = {tags: new Set()}}) {
     function ruleInfo(k) {
       const data = getData();
@@ -259,17 +284,8 @@ window.UnitCardView = (() => {
         label = label.includes("X")
           ? label.replaceAll("X", String(item.value))
           : label + " " + item.value;
-      const targets = item.parameterRefs || (item.parameterRef ? [item.parameterRef] : []);
-      const targetLabel = targets.map(ref => {
-        if (ref.kind === 'unit') {
-          const unit = data.units[ref.id];
-          return unit ? [named(unit.name), named(unit.title)].filter(Boolean).join(' · ') : ref.id;
-        }
-        if (ref.kind === 'nameIdentity') return named(Object.values(data.units).find(u => u.nameIdentityId === ref.id)?.name) || ref.id;
-        const table = {unitCategory: 'unitCategories', unitSubtype: 'unitSubtypes', unitType: 'unitTypes', rank: 'ranks'}[ref.kind];
-        return named(data.defs[table]?.find(t => t.id === ref.id)?.name) || ref.id;
-      }).join(' 或 ');
-      if (targetLabel || item.parameter) label = label.split(/[：:]/)[0] + "：" + (targetLabel || item.parameter);
+      const parameter = keywordParameter(item, data);
+      if (parameter) label = label.split(/[：:]/)[0].trimEnd() + "：" + parameter;
       return { item, ref, label };
     }
 

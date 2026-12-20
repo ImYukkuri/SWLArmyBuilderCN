@@ -21,16 +21,42 @@ test('named exclusion keeps a free text name and two explicit scopes', () => {
     [['unit','同单位卡'],['army','同军表']]);
 });
 
-test('manual parameter edits clear stale targets but preserve keyword identity, value and action', () => {
-  for (const id of ['mercenary', 'aid', 'independent', 'retinue', 'entourage']) {
-    const keyword = {id, value: 2, action: 'free-action', parameter: 'Old target',
-      parameterRef: {kind: 'unit', id: 'rebels-solo'}};
-    EditorOptions.setKeywordParameter(keyword, '瞄准 1 或闪避 1');
-    assert.deepEqual(keyword, {id, value: 2, action: 'free-action', parameter: '瞄准 1 或闪避 1'});
-    EditorOptions.setKeywordParameter(keyword, '');
-    assert.equal(keyword.parameter, null);
-    assert.equal(keyword.id, id);
+test('editing or clearing display text preserves legacy and multiple OR targets', () => {
+  const solo = {kind: 'unit', id: 'rebels-solo'};
+  for (const refs of [{}, {parameterRef: solo}, {parameterRefs: [solo, {kind: 'rank', id: 1}]}]) {
+    const original = {id: 'entourage', value: 2, action: 'free-action', ...refs};
+    const keyword = structuredClone(original);
+    for (const text of ['自定义译名', '']) {
+      EditorOptions.setKeywordParameter(keyword, text);
+      assert.deepEqual(keyword, {...original, parameter: text || null});
+    }
   }
+});
+
+test('missing target warnings cover both faces, weapons and granted keywords, and allow cancellation', t => {
+  const messages = [];
+  global.confirm = message => {messages.push(message);return messages.length > 1;};
+  t.after(() => {delete global.confirm;});
+  const ref = {kind: 'rank', id: 1};
+  const card = {keywords: [{id: 'retinue'}, {id: 'entourage', parameterRef: ref}],
+    back: {weapons: [{name: {zh: '测试'}, keywords: [{id: 'detachment', parameterRefs: [ref]}]}]}};
+  assert.equal(EditorOptions.confirmKeywordTargets(card), true);
+  assert.equal(EditorOptions.confirmKeywordTargets(pkg), true);
+  assert.equal(messages.length, 0);
+  delete card.keywords[1].parameterRef;
+  delete card.back.weapons[0].keywords[0].parameterRefs;
+  assert.equal(EditorOptions.confirmKeywordTargets(card), false);
+  assert.match(messages[0], /正面.*统率/);
+  assert.match(messages[0], /背面.*测试.*附属/);
+  assert.doesNotMatch(messages[0], /随从/);
+  assert.equal(EditorOptions.confirmKeywordTargets(card), true);
+  const modifier = {field: 'keywords', op: 'remove', value: {id: 'entourage'}};
+  const force = {engineVersion: 2, name: {zh: '测试部队'}, v2: {ruleGroups: [{modifiers: [modifier]}]}};
+  EditorOptions.confirmKeywordTargets({battleForces: {1: force}});
+  assert.equal(messages.length, 2);
+  modifier.op = 'add';
+  EditorOptions.confirmKeywordTargets({battleForces: {1: force}});
+  assert.match(messages[2], /测试部队.*统率/);
 });
 
 test('parameter target dictionaries preserve numeric and local string IDs independently of labels', () => {

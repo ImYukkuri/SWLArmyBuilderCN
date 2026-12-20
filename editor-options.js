@@ -135,25 +135,26 @@ window.EditorOptions = (() => {
       labelOf(c) + (c.usage === 'counterpart' ? ' · 伙伴' : '') + ' · ' + c.id));
     const identities = new Map();
     for (const u of units) if (u.nameIdentityId) {
-      const row = identities.get(u.nameIdentityId) || {id: u.nameIdentityId, names: new Set(), count: 0};
+      const row = identities.get(u.nameIdentityId) || {id: u.nameIdentityId, names: new Set(), count: 0,
+        displayText: u.name?.zh || u.name?.en || u.nameIdentityId};
       row.names.add(labelOf(u)); row.count++; identities.set(row.id, row);
     }
     tables.unitNameIdentities = [...identities.values()].map(row => ({
       ...option(row.id, [...row.names].join(' / ') + ' · ' + row.count + ' 个版本 · ' + row.id),
-      text: [...row.names][0],
+      text: [...row.names][0], displayText: row.displayText,
     }));
+    const target = (kind, item, label = labelOf(item)) => ({
+      ...option({kind, id: item.id}, label),
+      text: item.name?.en || item.name?.zh || String(item.id),
+      displayText: item.name?.zh || item.name?.en || String(item.id),
+    });
     tables.keywordTargets = [
-      ...units.map(u => ({...option({kind: 'unit', id: u.id},
-        [labelOf(u), labelOf({name: u.title}), u.id].filter(Boolean).join(' · ')),
-        text: u.name?.en || u.name?.zh || u.id})),
-      ...(defs.unitTypes || []).map(t => ({...option({kind: 'unitType', id: t.id},
-        '单位类型 · ' + labelOf(t)), text: t.name?.en || t.name?.zh || String(t.id)})),
-      ...['unitCategories', 'unitSubtypes'].flatMap(table => (defs[table] || []).map(t => ({
-        ...option({kind: table === 'unitCategories' ? 'unitCategory' : 'unitSubtype', id: t.id}, labelOf(t)),
-        text: t.name?.en || t.name?.zh || t.id,
-      }))),
-      ...(defs.ranks || []).map(t => ({...option({kind:'rank', id:t.id}, labelOf(t)), text: t.name?.en || String(t.id)})),
-      ...tables.unitNameIdentities.map(t => ({...option({kind: 'nameIdentity', id: t.value}, t.label), text: t.text})),
+      ...units.map(u => target('unit', u, [labelOf(u), labelOf({name: u.title}), u.id].filter(Boolean).join(' · '))),
+      ...(defs.unitTypes || []).map(t => target('unitType', t, '单位类型 · ' + labelOf(t))),
+      ...(defs.unitCategories || []).map(t => target('unitCategory', t)),
+      ...(defs.unitSubtypes || []).map(t => target('unitSubtype', t)),
+      ...(defs.ranks || []).map(t => target('rank', t)),
+      ...tables.unitNameIdentities.map(t => ({...t, value: {kind: 'nameIdentity', id: t.value}})),
     ];
     tables.semanticSlots = (pkg.slots || []).map((s) => option(s.id, labelOf(s) + " · " + s.id));
     tables.predicates = Object.keys(pkg.predicates || {}).map((k) => option(k));
@@ -431,15 +432,57 @@ window.EditorOptions = (() => {
     }
     return box;
   }
-  // Parameter text stays separate from keyword identity. Editing it must never
-  // leave an older target reference silently overriding the visible text.
+  function keywordReferences(keyword) {
+    if (Array.isArray(keyword.parameterRefs)) return keyword.parameterRefs;
+    return keyword.parameterRef ? [keyword.parameterRef] : [];
+  }
+
   function setKeywordParameter(keyword, text, reference = null) {
     keyword.parameter = text === '' ? null : text;
-    delete keyword.parameterRefs;
-    if (reference) keyword.parameterRef = structuredClone(reference);
-    else delete keyword.parameterRef;
+    if (reference) {
+      delete keyword.parameterRefs;
+      keyword.parameterRef = structuredClone(reference);
+    }
   }
-  function keywordParameterControl(keyword, defs, change, {label = '参数'} = {}) {
+
+  function confirmKeywordTargets(card) {
+    const missing = [];
+    function check(keyword, location) {
+      const id = typeof keyword === 'string' ? keyword : keyword?.id;
+      if (id !== 'detachment' && id !== 'entourage') return;
+      if (keywordReferences(keyword).some(ref => ref?.kind && ref.id != null && ref.id !== '')) return;
+      missing.push(location + ' · ' + (id === 'detachment' ? '附属' : '统率'));
+    }
+    function checkFace(face, side) {
+      if (Array.isArray(face?.keywords)) {
+        face.keywords.forEach((keyword, i) => check(keyword, side + '词条 ' + (i + 1)));
+      }
+      if (Array.isArray(face?.weapons)) {
+        face.weapons.forEach((weapon, i) => {
+          if (!Array.isArray(weapon?.keywords)) return;
+          const name = weapon.name?.zh || weapon.name?.en || '武器 ' + (i + 1);
+          weapon.keywords.forEach((keyword, j) => check(keyword, side + name + ' · 词条 ' + (j + 1)));
+        });
+      }
+    }
+    checkFace(card, card.back ? '正面 · ' : '');
+    if (card.back) checkFace(card.back, '背面 · ');
+    for (const force of Object.values(card.battleForces || {})) {
+      if (force.engineVersion !== 2) continue;
+      for (const scope of [force.v2.common, ...(force.v2.ruleGroups || [])]) {
+        for (const modifier of scope?.modifiers || []) {
+          if (modifier.op === 'remove' || !['keywords', 'weapons.keywords'].includes(modifier.field)) continue;
+          const forceName = force.nameZh || labelOf(force) || force.name;
+          check(modifier.value, [forceName, scope.name?.zh || '通用规则', modifier.id].join(' · '));
+        }
+      }
+    }
+    return !missing.length || window.confirm(
+      '以下词条缺少关联目标，可能导致附属数量限制或统率豁免失效。\n\n' +
+      missing.join('\n') + '\n\n确定继续保存？选择“取消”可返回补充关联目标。');
+  }
+
+  function keywordParameterControl(keyword, defs, change, {label = '显示参数'} = {}) {
     const box = document.createElement('div');
     box.className = 'keyword-parameter-control';
     const input = document.createElement('input');
@@ -450,21 +493,27 @@ window.EditorOptions = (() => {
     const global = defs.keywords?.find(k => k.id === keyword.id)?.timing?.some(t => ['global', 'army_building'].includes(t));
     const freeText = ['mercenary', 'aid', 'independent'].includes(keyword.id) ||
       (!global && !['detachment', 'entourage', 'retinue'].includes(keyword.id));
-    let redrawTargets;
-    if (!freeText) {
+    if (!freeText || keywordReferences(keyword).length) {
       const targets = defs.editorOptions?.table('keywordTargets') || [];
-      let rows = structuredClone(keyword.parameterRefs || (keyword.parameterRef ? [keyword.parameterRef] : []));
+      const rows = structuredClone(keywordReferences(keyword));
+      input.placeholder = '留空时显示关联目标名称';
       const list = document.createElement('div'); list.className = 'keyword-targets';
-      const note = document.createElement('small');note.textContent = '关联目标：满足任一条件（或）。手填参数会清除关联。';
+      const note = document.createElement('small');note.textContent = '组军时匹配任一关联目标。更改目标会自动填写名称，手动改名保留关联。';
       const kinds = [['unitCategory','单位类型'], ['unitSubtype','单位子类型'],
         ['nameIdentity','名称标识'], ['unit','具体单位'], ['rank','军阶']];
       function write() {
         const refs = unique(rows.filter(r => r.id != null).map(value => ({value}))).map(r => r.value);
+        if (JSON.stringify(refs) === JSON.stringify(keywordReferences(keyword))) return;
         delete keyword.parameterRef;
         if (refs.length) {
           keyword.parameterRefs = structuredClone(refs);
-          keyword.parameter = refs.map(ref => targets.find(t => t.value.kind === ref.kind && t.value.id === ref.id)?.text || String(ref.id)).join(' 或 ');
-        } else {delete keyword.parameterRefs; keyword.parameter = null;}
+          keyword.parameter = refs.map(ref => {
+            const target = targets.find(t => t.value.kind === ref.kind && t.value.id === ref.id);
+            return target?.displayText || String(ref.id);
+          }).join(' 或 ');
+        } else {
+          delete keyword.parameterRefs;
+        }
         input.value = keyword.parameter || ''; change();
       }
       function render() {
@@ -485,13 +534,13 @@ window.EditorOptions = (() => {
           remove.onclick = () => {rows.splice(i, 1);write();render();};row.append(remove);list.append(row);
         });
       }
-      redrawTargets = () => {rows = [];render();};
       const add = document.createElement('button');add.type = 'button';add.className = 'minor';add.textContent = '＋ 添加匹配条件（或）';
       add.onclick = () => {rows.push({kind: 'unit', id: null});render();};
       box.append(note, list, add);render();
     }
     input.oninput = () => {
-      setKeywordParameter(keyword, input.value);redrawTargets?.();change();
+      setKeywordParameter(keyword, input.value);
+      change();
     };
     return box;
   }
@@ -581,5 +630,5 @@ window.EditorOptions = (() => {
     }
     render();return box;
   }
-  return { create, load, control, conditionFields, setKeywordParameter, keywordParameterControl, unitClassificationControl, equipControl };
+  return { create, load, control, conditionFields, setKeywordParameter, keywordParameterControl, confirmKeywordTargets, unitClassificationControl, equipControl };
 })();

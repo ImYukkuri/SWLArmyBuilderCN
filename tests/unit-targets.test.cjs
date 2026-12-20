@@ -8,6 +8,7 @@ require('../upgrade-faces.js');
 require('../rules-core.js');
 require('../builder-model.js');
 require('../editor-options.js');
+require('../unit-card-view.js');
 const root = path.resolve(__dirname, '..');
 const read = n => JSON.parse(fs.readFileSync(path.join(root, 'data', n + '.json'), 'utf8'));
 const data = {units: Object.fromEntries(read('units').units.map(u => [u.id,u])),
@@ -49,7 +50,29 @@ test('every new target kind and legacy type reference match independently of dis
   assert.deepEqual(RulesCore.keywordTargets({parameterRef:ref('unitType',6)},data.units),[['unitType',6]]);
   const options = EditorOptions.create(data.defs,Object.values(data.units),Object.values(data.upgrades),data.pkg,read('rule-fields'));
   for (const field of ['unit.unitCategoryId','unit.unitSubtypeId','unit.nameIdentityId']) assert(options.condition(field).length);
-  const k = kw(ref('unit',u.id));EditorOptions.setKeywordParameter(k,'自由填写');assert(!k.parameterRefs);
+  const k = kw(ref('unit',u.id));EditorOptions.setKeywordParameter(k,'自由填写');
+  assert.deepEqual(RulesCore.keywordTargets(k,data.units),[['unit',u.id]]);
+});
+
+test('DF-90 and Mark II retain one-per-parent limits when their displayed names change', () => {
+  const fixture = structuredClone(data);
+  const view = UnitCardView.create({getData: () => fixture});
+  for (const [child, parent, armyId] of [
+    ['empire-df-90-mortar', 'empire-shoretroopers', 2],
+    ['rebels-mark-2-blaster', 'rebels-rebel-veterans', 1],
+  ]) {
+    const keyword = fixture.units[child].keywords.find(k => k.id === 'detachment');
+    const name = fixture.units[parent].name;
+    for (const text of ['自定义译名', '', name.en, name.zh + ' / ' + name.en]) {
+      EditorOptions.setKeywordParameter(keyword, text);
+      assert.equal(view.ruleInfo(keyword).label, '附属：' + (text === '自定义译名' ? text : name.zh));
+      const add = army => BuilderModel.addUnit(army, fixture, child, () => 'child-' + army.units.length);
+      assert.equal(add({...roster([]), armyId}).ok, false);
+      const first = add({...roster([parent]), armyId});
+      assert.equal(first.ok, true, first.reason);
+      assert.equal(add(first.draft).ok, false);
+    }
+  }
 });
 
 test('OR alternatives share one entourage entitlement and do not exempt the source itself', () => {

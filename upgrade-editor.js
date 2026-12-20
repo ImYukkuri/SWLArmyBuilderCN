@@ -142,7 +142,13 @@ for(const side of ['front','back']){
  button.onclick=()=>{if(busy||!draft||!sync())return;face=side;render()};
  button.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const target=e.key==='Home'?'front':e.key==='End'?'back':side==='front'?'back':'front';$('#edit-'+target).click();$('#edit-'+target).focus()};
 }
-$('#save').onclick=async()=>{if(busy||!draft||!sync())return;busy=true;updateActions();try{accept(await api('/api/upgrades/save',{card:draft,revision,create:creating}))}catch(e){if(window.SaveUI)SaveUI.fail(e,reload);else status(e.message,true)}finally{busy=false;updateActions()}};
+$('#save').onclick=async()=>{
+  if(busy || !draft || !sync() || !EditorOptions.confirmKeywordTargets(draft))return;
+  busy=true;updateActions();
+  try{accept(await api('/api/upgrades/save',{card:draft,revision,create:creating}))}
+  catch(e){if(window.SaveUI)SaveUI.fail(e,reload);else status(e.message,true)}
+  finally{busy=false;updateActions()}
+};
 $('#delete-upgrade').onclick=deleteUpgrade;$('#restore-deleted-upgrade').onclick=restoreDeletedUpgrade;
 $('#refresh-upgrade-options').onclick=()=>refreshReferenceOptions(true);
 $('#apply-json').onclick=()=>{if(sync()){changed();setTab('browse')}};$('#raw-json').oninput=()=>{dirty=true;$('#dirty').textContent='有未保存修改'};$('#new-upgrade').onclick=newUpgrade;$('#reload').onclick=reload;$('#export').onclick=()=>download({...catalog,definitions:defs},'upgrades.bundle.json');for(const id of ['search','slot-filter','match-filter'])$('#'+id).oninput=list;document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});$('#image-upload').onclick=()=>$('#image-file').click();$('#image-file').onchange=async()=>{

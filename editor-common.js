@@ -5,7 +5,7 @@ window.EditorCommon=(()=>{
  function field(title,value,change,type='text'){const row=el('label');row.className='field';row.append(el('span',title));const input=el(type==='textarea'?'textarea':'input');if(type!=='textarea')input.type=type;input.value=value??'';input.setAttribute('aria-label',title);input.oninput=()=>change(type==='number'?(input.value===''?null:Number(input.value)):input.value);row.append(input);return row}
  function select(title,value,items,change){const row=el('label');row.className='field';row.append(el('span',title));const s=el('select');for(const [v,t]of items){const o=el('option',t);o.value=String(v);s.append(o)}s.value=String(value??'');s.setAttribute('aria-label',title);s.onchange=()=>change(s.value);row.append(s);return row}
  function objectFields(parent,defs,change,rootKey=''){
-  const container=el('div'),labels={name:'名称',en:'英文',zh:'中文',range:'射程',min:'最小',max:'最大',dice:'骰池',red:'红骰',black:'黑骰',white:'白骰',keywords:'词条',id:'词条 ID',value:'数值',parameter:'对象 / 参数',action:'行动类型'};
+  const container=el('div'),labels={name:'名称',en:'英文',zh:'中文',range:'射程',min:'最小',max:'最大',dice:'骰池',red:'红骰',black:'黑骰',white:'白骰',keywords:'词条',id:'词条 ID',value:'数值',parameter:'显示参数',action:'行动类型'};
   const redraw=()=>{container.replaceChildren();walk(parent,container,rootKey)};
   function walk(obj,into,path){for(const [key,v]of Object.entries(path==='keywords'?{value:null,parameter:null,...obj}:obj)){const label=labels[key]||key;
    if(path==='keywords'&&['parameterRef','parameterRefs'].includes(key))continue;

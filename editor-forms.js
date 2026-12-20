@@ -208,7 +208,7 @@ window.EditorForms = (() => {
           ),
           (() => {
             const field = el('div', null, 'metric-input');
-            field.append(el('span', '参数'), EditorOptions.keywordParameterControl(k, defs, change));
+            field.append(el('span', '显示参数'), EditorOptions.keywordParameterControl(k, defs, change));
             return field;
           })(),
         );

@@ -183,7 +183,11 @@ test('conflicts and fresh catalogs preserve draft; new local card appears withou
 });
 test('preview equipment activates and removes the same conditional keyword as the builder without saving',async t=>{
   const {page,state}=await setup(t);await tab(page,'preview');
-  for(const label of ['突击','果决','装甲支援'])await page.getByRole('button',{name:label,exact:true}).click();
+  const groups=state.rules.battleForces[28].v2.ruleGroups;
+  for(const id of ['ccb_assault','ccb_decisive','ccb_armored_support']){
+    const label=groups.find(group=>group.id===id).name.zh;
+    await page.getByRole('button',{name:label,exact:true}).click();
+  }
   const unit=JSON.parse(await readFile(path.join(root,'data/units.json'),'utf8')).units.find(u=>u.id==='republic-clone-trooper');
   const upgrade=JSON.parse(await readFile(path.join(root,'data/upgrades.json'),'utf8')).cards.find(c=>c.id==='clone-miniature');
   await pick(page,'测试单位',new RegExp('^'+unit.name.zh+'$'));

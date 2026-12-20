@@ -72,9 +72,12 @@
   }
   function keywordForm(k,onChange=mark){
     const box=el('div');box.className='bfv-grid';
-    box.append(choice('词条',k.id,keywordOptions(),v=>{k.id=v;delete k.parameterRef;delete k.parameterRefs;onChange();render();}),
+    box.append(choice('词条',k.id,keywordOptions(),v=>{
+      if(k.id===v)return;
+      k.id=v;delete k.parameterRef;delete k.parameterRefs;onChange();render();
+    }),
       field('词条数值',k.value,v=>{if(v==null)delete k.value;else k.value=v;onChange();},'number'));
-    const param=el('div');param.className='field bfv-wide';param.append(el('span','词条参数'),
+    const param=el('div');param.className='field bfv-wide';param.append(el('span','显示参数'),
       EditorOptions.keywordParameterControl(k,defs,onChange));box.append(param);return box;
   }
   function problems(){
@@ -387,6 +390,7 @@
     }catch(e){status(e.message,true);}
   }
   async function save(){if(busy||!revision)return;const issues=validate();if(issues.length){status('请先修正配置中的 '+issues.length+' 项问题。',true);return;}
+    if(!EditorOptions.confirmKeywordTargets(pkg))return;
     busy=true;$('#save').disabled=true;$('.bfv-layout').inert=true;$('.tabs').inert=true;const sent=copy(pkg);
     try{const r=await api('/api/slot-rules/save',{rules:sent,revision,definitionsRevision});pkg=r.rules||sent;revision=r.revision;definitionsRevision=r.definitionsRevision;
       if(r.definitions){const fields=defs.ruleFields;defs=r.definitions;defs.ruleFields=fields;defs.slotRules=pkg;defs.semanticSlots=pkg.slots||[];
