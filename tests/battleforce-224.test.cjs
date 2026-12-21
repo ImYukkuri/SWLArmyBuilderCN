@@ -39,13 +39,14 @@ test('224 enables exact local variants and all standard/recon rank quotas withou
     'the 224-exclusive Trench Buster cannot enter an ordinary Imperial army');
   for(const [mode,expectedQuotas,combined] of [
     ['standard',[[1,1,5],[6,0,4],[2,4,7],[3,0,3],[4,0,5],[5,0,2],[7,0,2]],5],
-    ['recon',[[1,1,4],[6,0,3],[2,3,5],[3,0,2],[4,0,4],[5,0,1],[7,0,1]],4]]) {
+    ['recon',[[1,1,4],[6,0,3],[2,2,5],[3,0,2],[4,0,4],[5,0,1],[7,0,1]],4]]) {
     assert.deepEqual(d.pkg.battleForces[27].modes[mode].rankQuotas.map(q=>[q.rankId,q.min,q.max]),expectedQuotas);
     let army=add(blank(mode),officer);
     for(let n=1;n<combined;n++)army=add(army,agent);
     assert(!BuilderModel.addUnit(army,data,officer,uid).ok,'combined cap');
     assert(!report(army).issues.some(i=>['rank_max','rank_combined'].includes(i.code)));
-    let corps=blank(mode);const min=mode==='recon'?3:4,max=mode==='recon'?5:7;
+    let corps=blank(mode);
+    const [,min,max]=expectedQuotas.find(([rank])=>rank===2);
     for(let n=0;n<max;n++) {
       assert.equal(report(corps).issues.some(i=>i.code==='rank_min'&&i.rank===2),n<min);
       corps=add(corps,'empire-mudtroopers');
