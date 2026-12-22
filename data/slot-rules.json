@@ -3922,9 +3922,9 @@
       },
       "allowedUnits": {},
       "textRulesZh": [
-        "组军时，军队可以额外包含学院训练、纵深防御、排长及矛锋升级卡各 1 张。",
-        "在结算设置效果步骤，于己方领土内放置 2 个战壕标记（资产）。完全位于战壕标记距离 ½ 内的士兵单位受益于重掩护。",
-        "在结算设置效果步骤，放置己方战壕标记后，可以选择至多 2 个友方士兵单位。若所选单位拥有预设阵地，则其部署时获得 1 个瞄准标记；否则获得预设阵地。所选单位部署时，如可能，必须完全位于己方领土内的一个战壕标记距离 ½ 内。"
+        "组军时，你的军队可以额外携带「学院训练」「纵深防御」「排长」和「矛锋」升级卡各 1 张。",
+        "在「结算设置效果」步骤中，在友方领土内放置 2 个战壕标记（资产）。完全位于任一战壕标记{@icon.range-half}范围内的士兵单位享有重掩护。",
+        "在「结算设置效果」步骤中，放置友方战壕标记后，你可以选择至多 2 支友方士兵单位。若所选单位已拥有「预设阵地」，则该单位部署时获得 1 个瞄准标记。否则，该单位获得「预设阵地」。所选单位部署时，若条件允许，必须完全部署在友方领土内某个战壕标记的{@icon.range-half}范围内。"
       ],
       "textRules": [
         "During Army Building, your army may include 1 additional copy each of Academy Trained, Defend in Depth, Platoon Commander, and Tip of the Spear.",
@@ -4098,6 +4098,16 @@
       "v2": {
         "parentFactionId": 2,
         "common": {
+          "textRulesZh": [
+            "组军时，你的军队可以额外携带「学院训练」「纵深防御」「排长」和「矛锋」升级卡各 1 张。",
+            "在「结算设置效果」步骤中，在友方领土内放置 2 个战壕标记（资产）。完全位于任一战壕标记{@icon.range-half}范围内的士兵单位享有重掩护。",
+            "在「结算设置效果」步骤中，放置友方战壕标记后，你可以选择至多 2 支友方士兵单位。若所选单位已拥有「预设阵地」，则该单位部署时获得 1 个瞄准标记。否则，该单位获得「预设阵地」。所选单位部署时，若条件允许，必须完全部署在友方领土内某个战壕标记的{@icon.range-half}范围内。"
+          ],
+          "textRules": [
+            "During Army Building, your army may include 1 additional copy each of Academy Trained, Defend in Depth, Platoon Commander, and Tip of the Spear.",
+            "During the Resolve Setup Effects step, place 2 Trench tokens (Asset) within allied Territory. Trooper units completely within {@icon.range-half} of a Trench token benefit from heavy Cover.",
+            "During the Resolve Setup Effects step, after placing allied Trench tokens, you may choose up to 2 allied Trooper units. If a chosen unit has Prepared Position, when they Deploy it gains 1 Aim token. Otherwise, it gains Prepared Position. When the chosen units Deploy, they must Deploy completely within {@icon.range-half} of a Trench token in allied Territory, if able."
+          ],
           "unitGrants": [
             {
               "unitId": "empire-imperial-officer-ruthless-efficiency"
