@@ -117,6 +117,28 @@ test('live clone force permits BARC only as support and flags old commander inst
   assert.equal(old.units.length,1,'old records are diagnosed, never silently deleted on load');
 });
 
+test('BARC Clone Commander is a Custom Clone Battalion-only crew upgrade and changes only its equipped BARC rank',()=>{
+  const card=data.upgrades['barc-clone-commander'];
+  assert(card,'the upgrade is present in the catalog');
+  const army=selected('ccb_reinforced','ccb_decisive','ccb_scout');
+  const barc=add(army,'republic-barc',4), inst=barc.units[0];
+  const base=BattleForceRuntime.resolve(barc,data);
+  assert.equal(RulesCore.unitFor(inst,barc,base).rankId,4);
+  const equipped=BuilderModel.equip(barc,data,{unitInstanceId:inst.instanceId,slotIndex:1,slotKey:'crew'},card.id,false,uid);
+  assert(equipped.ok,equipped.reason);
+  const resolved=BattleForceRuntime.resolve(equipped.draft,data);
+  assert.equal(RulesCore.unitFor(equipped.draft.units[0],equipped.draft,resolved).rankId,1);
+  assert.deepEqual(RulesCore.validateArmy(equipped.draft,data).rankCounts,{1:1});
+  const removed=structuredClone(equipped.draft);
+  removed.units[0].upgrades=[];
+  const after=BattleForceRuntime.resolve(removed,data);
+  assert.equal(RulesCore.unitFor(removed.units[0],removed,after).rankId,4);
+  const cloneData=BattleForceRuntime.resolve(army,data);
+  assert.equal(RulesCore.upgradeEligibility(card,cloneData.units['republic-barc'],army,cloneData,[]).ok,true);
+  assert.equal(RulesCore.upgradeEligibility(card,cloneData.units['republic-clone-trooper'],army,cloneData,[]).ok,false);
+  assert.equal(RulesCore.upgradeEligibility(card,data.units['republic-barc'],{armyId:4},data,[]).ok,false);
+});
+
 test('general exactly one, reinforced rank caps and ordinary rank limits are enforced',()=>{
   let army=selected();
   assert(RulesCore.validateArmy(army,data).issues.some(i=>i.code==='battle_force_unit_min'));

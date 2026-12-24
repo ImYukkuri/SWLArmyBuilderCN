@@ -4688,6 +4688,9 @@
             },
             {
               "upgradeId": "training-strike-team-leader"
+            },
+            {
+              "upgradeId": "barc-clone-commander"
             }
           ],
           "modifiers": [],

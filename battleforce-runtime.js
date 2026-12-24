@@ -219,6 +219,13 @@
       });
       apply(card,effectiveRemaining,targetIssues);
       card._v2WeaponEffects = effectiveRemaining.filter(m => m.field === 'weapons.keywords');
+      // A rank-changing upgrade affects this individual runtime instance. Keep
+      // the stored entry rank and the battle-force rank choices intact so the
+      // card can be removed without changing how the unit was added.
+      for (const choice of inst?.upgrades || []) {
+        const upgrade = targetData.upgrades[choice.upgradeId];
+        if (upgrade?.rules?.replaceTier != null) card.rankId = Number(upgrade.rules.replaceTier);
+      }
       for (const entry of entries) if (match(card,entry.target,targetData)) {
         const id='bf:'+armyId+':'+entry.id;
         const current=(card.keywords ||= []).find(k => k.id===id);

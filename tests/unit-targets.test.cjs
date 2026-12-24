@@ -40,6 +40,16 @@ test('the complete catalog has coherent broad types, subtypes and stable shared 
   assert.notEqual(data.units['mercenary-rogue-han-and-chewie'].nameIdentityId,data.units['rebels-solo'].nameIdentityId);
 });
 
+test('Adaptive Combat Network is available only to droid troopers', () => {
+  const card = data.upgrades['adaptive-combat-network'];
+  const army = {armyId: 5, mode: 'standard', pointsLimit: 1000, units: [], commandIds: [], options: []};
+  const droid = RulesCore.upgradeEligibility(card, data.units['separatists-b1'], army, data, []);
+  const ordinary = RulesCore.upgradeEligibility(card, data.units['empire-stormtroopers'], army, data, []);
+  assert.equal(droid.ok, true);
+  assert.equal(ordinary.ok, false);
+  assert(!ordinary.issues.some(issue => issue.code === 'restriction_condition_unknown'));
+});
+
 test('every new target kind and legacy type reference match independently of display text', () => {
   const u = data.units['separatists-magna'];
   for (const [kind,id] of [['unit',u.id],['unitCategory','trooper'],['unitSubtype','droid_trooper'],['nameIdentity',u.nameIdentityId],['unitType',6]]) {

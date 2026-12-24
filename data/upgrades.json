@@ -1,7 +1,7 @@
 {
   "schema": "swl-upgrades/v1",
   "referenceVersion": "2026.11.04.0",
-  "updatedAt": "2026-12-14T09:03:20.992872+00:00",
+  "updatedAt": "2026-12-24T05:25:49.784767+00:00",
   "cards": [
     {
       "id": "21b-medical-droid",
@@ -681,7 +681,7 @@
           "any": [
             {
               "field": "unit.unitSubtypeId",
-              "op": "contains",
+              "op": "eq",
               "value": "droid_trooper"
             }
           ]
@@ -59524,7 +59524,120 @@
         "status": "unmatched",
         "candidates": []
       }
+    },
+    {
+      "id": "barc-clone-commander",
+      "name": {
+        "en": "··BARC Clone Commander",
+        "zh": "··BARC克隆人指挥官"
+      },
+      "actionTypes": [
+        "action"
+      ],
+      "points": 26,
+      "slotIds": [
+        13
+      ],
+      "usage": "unit_upgrade",
+      "description": {
+        "en": [
+          "This unit’s Rank becomes {@icon.rank-commander}.",
+          "This unit gains {@icon.action} Bolster 2, Command Vehicle 2, and Direct: BARC Speeder.",
+          "When an allied unit within {@icon.range-2} starts its Activation, you may remove 1 Aim token, 1 Dodge token, or 1 Surge token from this unit. If you do, the allied unit gains 1 token of the corresponding type."
+        ],
+        "zh": [
+          "本单位的军阶变为{@icon.rank-commander}。",
+          "本单位获得{@icon.action}激励2、指挥载具2和传令：BARC飞行摩托。",
+          "当{@icon.range-2}内的友方单位开始激活时，你可以从本单位移除1个瞄准、闪避或激增标记。若如此做，该友方单位获得1个相同类型的标记。"
+        ]
+      },
+      "requirementsText": [
+        "仅限BARC飞行摩托。自定义克隆人营专属。"
+      ],
+      "keywords": [
+        {
+          "id": "bolster",
+          "value": 2
+        },
+        {
+          "id": "command_vehicle",
+          "value": 2
+        },
+        {
+          "id": "direct",
+          "parameter": "BARC Speeder",
+          "parameterRefs": [
+            {
+              "kind": "nameIdentity",
+              "id": "barc-speeder"
+            }
+          ]
+        }
+      ],
+      "weapons": [],
+      "assets": {
+        "front": "assets/upgrade-cards/barc-clone-commander-front-7b9f74949e85.webp",
+        "thumbnail": "assets/thumbnails/upgrade-cards/barc-clone-commander-front-7b9f74949e85-edf9e7a172b1.webp"
+      },
+      "rules": {
+        "unique": false,
+        "limit": 2,
+        "locallyUnique": true,
+        "replaceTier": 1,
+        "slotTypes": [
+          13
+        ],
+        "factions": [
+          28
+        ],
+        "addProperties": [
+          [
+            {
+              "property": "keywords",
+              "value": [
+                107,
+                217,
+                164
+              ]
+            }
+          ]
+        ]
+      },
+      "restrictions": {
+        "text": {
+          "en": [
+            "{@icon.faction-gar} BARC Speeder Only."
+          ],
+          "zh": [
+            "仅限{@icon.faction-gar}BARC飞行摩托。"
+          ]
+        },
+        "condition": {
+          "all": [
+            {
+              "field": "unit.factionId",
+              "op": "eq",
+              "value": 4
+            },
+            {
+              "field": "unit.nameIdentityId",
+              "op": "eq",
+              "value": "barc-speeder"
+            }
+          ]
+        }
+      },
+      "review": {
+        "status": "reviewed",
+        "notes": "",
+        "issues": []
+      },
+      "matching": {
+        "status": "unmatched",
+        "candidates": []
+      },
+      "numericId": 543
     }
   ],
-  "nextNumericId": 543
+  "nextNumericId": 544
 }

@@ -458,6 +458,21 @@ class ValidateArmyTest(unittest.TestCase):
             if elig:
                 self.assertFalse(qc[cid]["available"], (uid, cid))
 
+    def test_adaptive_combat_network_is_limited_to_droid_troopers(self):
+        pkg = rules.load_package()
+        units, upgrades, defs = rules.load_cards()
+        name_index = rules.build_name_index(upgrades, defs)
+        card = upgrades["adaptive-combat-network"]
+        for uid, expected in [("separatists-b1", True), ("empire-stormtroopers", False)]:
+            with self.subTest(unit=uid):
+                issues = rules.upgrade_eligibility(
+                    card, units[uid], {"armyId": 5}, pkg, defs, name_index)
+                self.assertEqual(not any(i[0] == "invalid" for i in issues), expected)
+                self.assertNotIn("restriction_condition_unknown", [i[1] for i in issues])
+                candidate = next(q for q in rules.query_candidates(uid, pkg, units, upgrades, 5)
+                                 if q["upgradeId"] == card["id"])
+                self.assertEqual(candidate["available"], expected)
+
     def test_apply_property_effects(self):
         _, upgrades, defs = rules.load_cards()
         unit = {"keywords": [{"id": "trooper"}], "affiliationIds": ["1"]}
