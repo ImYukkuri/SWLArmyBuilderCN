@@ -18124,7 +18124,7 @@
       "usage": "army_unit",
       "rules": {
         "unavailableWith": [
-          "C-3P0"
+          "C-3PO"
         ],
         "unlimited": false
       },

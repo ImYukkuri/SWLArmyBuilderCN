@@ -211,6 +211,21 @@ test('counterpart TTS names depend on the host faction',()=>{
  assert.equal(BuilderTransfer.reference('upgrades',card,data,data.units['republic-r2d2-gar']).name,'C-3PO Human Cyborg Relations (GAR)');
  assert.equal(BuilderTransfer.reference('upgrades',card,data,data.units['rebels-r2d2-hero']).name,'C-3PO Human-Cyborg Relations');
 });
+test('Bright Tree Village exports all three supplied HQ unit names and imports them back',()=>{
+ const source={armyFaction:'rebel',battleForce:'Bright Tree Village',units:[
+  unit('Logray Superstitious Shaman'),unit('C-3PO Golden God'),unit('Chewbacca Let the Wookiee Win')],commandCards:[]};
+ const imported=BuilderTransfer.importTTS(source,data,uid,now);
+ assert.deepEqual(imported.issues,[]);
+ assert.deepEqual(imported.record.army.units.map(inst=>inst.unitId),[
+  'mercenary-ewoks-logray','mercenary-ewoks-c3po-golden','mercenary-ewoks-chewbacca']);
+ const exported=BuilderTransfer.exportTTS(imported.record,data);
+ assert.deepEqual(exported.issues,[]);assert.deepEqual(exported.warnings,[]);
+ assert.deepEqual(exported.json.units,source.units);
+ assert.deepEqual(BuilderTransfer.importTTS(exported.json,data,uid,now).issues,[]);
+ assert.equal(data.ttsNames.units['mercenary-ewoks-c3po-golden'].name,'C-3PO Golden God');
+ assert.equal(data.defs.sourceUnits.find(n=>n.id==='15016').name.en,'C-3PO · Golden God');
+ assert.deepEqual(data.units['mercenary-ewoks-c3po-golden'].rules.unavailableWith,['C-3PO']);
+});
 test('slot assignment retries upgrades that become available after grants and rejects impossible sets intact',()=>{
  const fixture=structuredClone(data),host=fixture.units['empire-stormtroopers'];host.upgradeSlots=[2];
  const gear=fixture.upgrades['gear-binoculars'],force=fixture.upgrades['force-push'];
