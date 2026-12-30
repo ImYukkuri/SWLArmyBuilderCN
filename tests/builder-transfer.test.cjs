@@ -219,8 +219,7 @@ test('Bright Tree Village exports all three supplied HQ unit names and imports t
  assert.deepEqual(imported.record.army.units.map(inst=>inst.unitId),[
   'mercenary-ewoks-logray','mercenary-ewoks-c3po-golden','mercenary-ewoks-chewbacca']);
  const exported=BuilderTransfer.exportTTS(imported.record,data);
- assert.deepEqual(exported.issues,[]);assert.equal(exported.warnings.length,1);
- for(const row of source.units)assert(exported.warnings[0].includes(row.name));
+ assert.deepEqual(exported.issues,[]);assert.deepEqual(exported.warnings,[]);
  assert.equal(exported.json.listlink,'');
  assert.deepEqual(exported.json.units,source.units);
  assert.deepEqual(BuilderTransfer.importTTS(exported.json,data,uid,now).issues,[]);
@@ -251,15 +250,11 @@ test('Bright Tree keeps all 15 activations, upgrades, commands and HQ2 import fi
  assert.deepEqual(json.commandCards,source.commandCards);
  assert.equal(json.listname,source.listname);assert.equal(json.title,json.listname);
  assert.deepEqual(json.battlefieldDeck,source.battlefieldDeck);assert.deepEqual(json.battleFieldDeck,json.battlefieldDeck);
- assert.match(warnings[0],/Logray.*Hit the Dirt.*Onward to Victory.*Secret Ingredients/);
- assert.doesNotMatch(warnings[0],/Wicket|Slingers|Skirmishers/);
- assert.match(warnings[1],/Brains and Brawn/);
+ assert.deepEqual(warnings,[]);
  const aliases=structuredClone(json);delete aliases.listname;delete aliases.battlefieldDeck;
  const again=BuilderTransfer.importTTS(aliases,data,uid,now);
  assert.deepEqual(again.issues,[]);assert.equal(again.record.name,source.listname);
  assert.deepEqual(again.record.army.deck,imported.record.army.deck);
- const ordinary=BuilderTransfer.importTTS({...source,units:[source.units[2]]},data,uid,now);
- assert.deepEqual(BuilderTransfer.exportTTS(ordinary.record,data).warnings,[]);
 });
 test('slot assignment retries upgrades that become available after grants and rejects impossible sets intact',()=>{
  const fixture=structuredClone(data),host=fixture.units['empire-stormtroopers'];host.upgradeSlots=[2];
