@@ -219,12 +219,47 @@ test('Bright Tree Village exports all three supplied HQ unit names and imports t
  assert.deepEqual(imported.record.army.units.map(inst=>inst.unitId),[
   'mercenary-ewoks-logray','mercenary-ewoks-c3po-golden','mercenary-ewoks-chewbacca']);
  const exported=BuilderTransfer.exportTTS(imported.record,data);
- assert.deepEqual(exported.issues,[]);assert.deepEqual(exported.warnings,[]);
+ assert.deepEqual(exported.issues,[]);assert.equal(exported.warnings.length,1);
+ for(const row of source.units)assert(exported.warnings[0].includes(row.name));
+ assert.equal(exported.json.listlink,'');
  assert.deepEqual(exported.json.units,source.units);
  assert.deepEqual(BuilderTransfer.importTTS(exported.json,data,uid,now).issues,[]);
  assert.equal(data.ttsNames.units['mercenary-ewoks-c3po-golden'].name,'C-3PO Golden God');
  assert.equal(data.defs.sourceUnits.find(n=>n.id==='15016').name.en,'C-3PO · Golden God');
  assert.deepEqual(data.units['mercenary-ewoks-c3po-golden'].rules.unavailableWith,['C-3PO']);
+});
+test('Bright Tree keeps all 15 activations, upgrades, commands and HQ2 import fields without a link',()=>{
+ const hit='Hit the Dirt',slingers='Ewok Slingers',squad='Ewok Slinger Squad';
+ const source={listname:'Bright Tree',armyFaction:'rebel',battleForce:'Bright Tree Village',points:1000,numActivations:15,
+  units:[unit('Han Solo Unorthodox General','Tank Hunting Munitions','Up Close and Personal'),
+   unit('Logray Superstitious Shaman',hit,'Onward to Victory','Secret Ingredients'),
+   unit('Wicket Hero of Bright Tree','Forest Dwellers',hit),unit('C-3PO Golden God'),
+   unit('Rebel Troopers',hit),unit('Ewok Skirmishers'),unit('Ewok Skirmishers'),
+   unit(slingers,squad,'Ewok Trapper',hit),unit(slingers,squad,hit),unit(slingers,squad,hit),
+   unit('Chewbacca Let the Wookiee Win'),unit('Ewok Skirmishers'),unit('Ewok Skirmishers'),
+   unit('Leia Organa Fearless and Inventive','Prepared Supplies',hit),unit('Rebel Troopers',hit)],
+  commandCards:['Log Traps','Arboreal Assault','Brains and Brawn','No Time For Sorrows','Change of Plans','For the Tribe','Standing Orders'],
+  battlefieldDeck:{conditions:['Advanced Intel','Cunning Deployment','Fortified Position'],
+   deployment:['Shifting Priorities','Recover the Research','Outflank'],
+   objective:['Surface Scan','Align the Relay','Retrieve the Data'],scenario:'standard'}};
+ const imported=BuilderTransfer.importTTS(source,data,uid,now);
+ assert.deepEqual(imported.issues,[]);assert.deepEqual(imported.warnings,[]);
+ const {json,warnings,issues}=BuilderTransfer.exportTTS(imported.record,data);
+ assert.deepEqual(issues,[]);assert.equal(json.points,1000);assert.equal(json.numActivations,15);
+ assert.equal(json.battleForce,source.battleForce);assert.equal(json.armyFaction,'rebel');assert.equal(json.listlink,'');
+ assert.deepEqual(normalizedUnits(json.units),normalizedUnits(source.units));
+ assert.deepEqual(json.commandCards,source.commandCards);
+ assert.equal(json.listname,source.listname);assert.equal(json.title,json.listname);
+ assert.deepEqual(json.battlefieldDeck,source.battlefieldDeck);assert.deepEqual(json.battleFieldDeck,json.battlefieldDeck);
+ assert.match(warnings[0],/Logray.*Hit the Dirt.*Onward to Victory.*Secret Ingredients/);
+ assert.doesNotMatch(warnings[0],/Wicket|Slingers|Skirmishers/);
+ assert.match(warnings[1],/Brains and Brawn/);
+ const aliases=structuredClone(json);delete aliases.listname;delete aliases.battlefieldDeck;
+ const again=BuilderTransfer.importTTS(aliases,data,uid,now);
+ assert.deepEqual(again.issues,[]);assert.equal(again.record.name,source.listname);
+ assert.deepEqual(again.record.army.deck,imported.record.army.deck);
+ const ordinary=BuilderTransfer.importTTS({...source,units:[source.units[2]]},data,uid,now);
+ assert.deepEqual(BuilderTransfer.exportTTS(ordinary.record,data).warnings,[]);
 });
 test('slot assignment retries upgrades that become available after grants and rejects impossible sets intact',()=>{
  const fixture=structuredClone(data),host=fixture.units['empire-stormtroopers'];host.upgradeSlots=[2];
@@ -253,6 +288,11 @@ test('standard 983 points stays a 1000 budget; recon deck names resolve by mode'
  const r=input(1);assert.equal(r.record.army.pointsLimit,1000);
  const obj={...examples[0],units:[],commandCards:[],points:0,numActivations:0,battlefieldDeck:{scenario:'recon',conditions:['Advanced Intel'],deployment:['Bunker Assault'],objective:['Bring Them to Heel']}};
  const recon=BuilderTransfer.importTTS(obj,data,uid,now);assert.deepEqual(recon.issues,[]);assert.equal(recon.record.army.pointsLimit,600);
+ const {battlefieldDeck,...rest}=obj;
+ const alias=BuilderTransfer.importTTS({...rest,battleFieldDeck:battlefieldDeck},data,uid,now);
+ assert.equal(alias.record.army.pointsLimit,600);assert.deepEqual(alias.record.army.deck,recon.record.army.deck);
+ const standard=BuilderTransfer.importTTS({...obj,battleFieldDeck:{scenario:'standard'},title:'Other'},data,uid,now);
+ assert.equal(standard.record.name,obj.listname);assert.equal(standard.record.army.pointsLimit,600);
  for(const id of Object.values(recon.record.army.deck).flat())assert(BuilderTransfer.catalogs(data).battle.find(c=>c.id===id).modes.includes('recon'));
 });
 test('native raw armies remain supported; malformed input never becomes an empty success',()=>{

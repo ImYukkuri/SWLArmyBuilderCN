@@ -4,6 +4,8 @@ window.BuilderTransfer = (() => {
   const factionIds = {rebel:1,rebels:1,empire:2,imperial:2,republic:4,separatist:5,separatists:5,
     mandalorian:8,mandalorians:8,mercenary:9,'shadow-collective':9};
   const deckKeys = {conditions:'advantage',deployment:'primary',objective:'secondary'};
+  // HQ2 checks faction membership before considering the Bright Tree Village roster.
+  const brightTreeExclusive = new Set(['wd','vv','vj']);
   const normalizeName = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
     .toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
   const english = c => c?.name?.en || '';
@@ -130,14 +132,24 @@ window.BuilderTransfer = (() => {
     for(const id of army.commandIds.filter(Boolean))out.commandCards.push(name('commands',command(id),'指挥卡 '+id));
     out.commandCards=out.commandCards.filter(n=>n!=='Standing Orders');out.commandCards.push('Standing Orders');
     for(const id of army.contingencyIds||[])out.contingencies.push(name('commands',command(id),'备用指挥卡 '+id));
+    const brightTree=data.ttsNames?.battleForces?.[army.armyId]?.hqIds?.includes('btv');
+    const omitted=[];
     for(const [i,inst]of army.units.entries()) {
       const u=data.units[inst.unitId], row={name:name('units',u,'单位 '+(i+1)),upgrades:[]};
       for(const ch of inst.upgrades)row.upgrades.push(name('upgrades',data.upgrades[ch.upgradeId],'单位 '+(i+1)+' 升级 '+ch.upgradeId,u));
       if(inst.ttsLoadout?.length)row.loadout=[...inst.ttsLoadout];
       out.units.push(row);
+      if(brightTree && reference('units',u,data)?.hqIds?.some(id=>brightTreeExclusive.has(id)))
+        omitted.push(row.name+(row.upgrades.length?'（'+row.upgrades.join('、')+'）':''));
     }
     for(const [external,internal]of Object.entries(deckKeys))for(const id of BuilderLibrary.normalizeDeck(army.deck)[internal])
       out.battlefieldDeck[external].push(name('battle',catalogs(data).battle.find(c=>c.id===id),'任务卡 '+id));
+    // HQ2's Import JSON reads different keys from those written by its TTS exporter.
+    out.title=out.listname;
+    out.battleFieldDeck=out.battlefieldDeck;
+    if(omitted.length)warnings.push('LegionHQ2 粘贴 JSON 时会跳过以下亮树村单位，请在导入后手动补齐：'+omitted.join('；'));
+    if(brightTree && out.units.some(u=>u.name==='Chewbacca Let the Wookiee Win') && out.commandCards.includes('Brains and Brawn'))
+      warnings.push('补齐丘巴卡后，请重新选择指挥卡 Brains and Brawn。');
     if(army.units.some(u=>u.upgrades.some(c=>c.face==='back'||c.face==='both')))
       warnings.push('TTS 仅记录实体卡名称；反面／双面显示状态不会写入，重新导入时默认正面。');
     if(army.pointsLimit!==(army.mode==='recon'?600:1000))warnings.push('TTS 不保存自定义分数上限；请用原生 JSON 保留。');
@@ -186,10 +198,12 @@ window.BuilderTransfer = (() => {
     let faction=factionIds[obj.armyFaction.toLowerCase()]||Number(factionId);
     if(!faction&&resolvedForce)faction=BuilderLibrary.factionOf(resolvedForce.id,data);
     if(!factionCodes[faction])throw Error('无法识别势力“'+obj.armyFaction+'”，请在导入选项中指定势力。');
-    const scenario=obj.battlefieldDeck?.scenario||'standard',warnings=[],issues=[];
+    const deck=obj.battlefieldDeck??obj.battleFieldDeck;
+    const scenario=deck?.scenario||'standard',warnings=[],issues=[];
     if(!['standard','recon'].includes(scenario))throw Error('暂不支持场景：'+scenario);
     const cap=pointsLimit==null?(scenario==='recon'?600:1000):Number(pointsLimit);
-    const record=BuilderLibrary.create(faction,typeof obj.listname==='string'?obj.listname:'导入军表',data,makeId,now);
+    const listname=obj.listname??obj.title;
+    const record=BuilderLibrary.create(faction,typeof listname==='string'?listname:'导入军表',data,makeId,now);
     const army=record.army;army.pointsLimit=cap;army.mode=BuilderLibrary.modeForPoints(cap);
     if(obj.battleForce) {
       const matchesFaction=resolvedForce&&BuilderLibrary.factionOf(resolvedForce.id,data)===faction;
@@ -245,7 +259,7 @@ window.BuilderTransfer = (() => {
     if(army.contingencyIds.length)warnings.push('备用指挥卡已保留并可再次导出；当前不提供备用手牌编辑。');
     for(const [external,internal]of Object.entries(deckKeys)) {
       army.deck[internal]=[];
-      for(const [i,n]of strings(obj.battlefieldDeck?.[external],external,30).entries()) {
+      for(const [i,n]of strings(deck?.[external],external,30).entries()) {
         const c=get('battle',n,`${external}.${i}`,{deckKind:internal});if(c)army.deck[internal].push(c.id);
       }
     }

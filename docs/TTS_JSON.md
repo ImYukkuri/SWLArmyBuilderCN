@@ -28,6 +28,14 @@ TTS 没有分数上限。导入 standard 默认 1000，recon 默认 600，均可
 
 曼达洛人和暗影集会在当前 HQ 导出实现中仍出现空 armyFaction；本工具输出 `mandalorian`／`mercenary` 并附带 `Mandalorian Clans`／`Shadow Collective`，界面明确提示需核对接收模组版本。导入可指定缺失势力。不能保证所有旧 TTS 模组都识别这两类代码。
 
+## LegionHQ2 粘贴导入与亮树村
+
+LegionHQ2 导出时使用 `listname` 和 `battlefieldDeck`，其 Import JSON 读取 `title` 和 `battleFieldDeck`（大写 F）。本站导出时从同一份军表生成这两组字段，导入时优先读取标准 TTS 字段。两组字段不在军表中重复存储。
+
+2026-12-30 用 LegionHQ2 网页脚本（`main.4bcf86d5.js`、`7.286d03cc.chunk.js`）在本地浏览器复测。亮树村的 1000 分、15 激活样表经 HQ2 自己导出后直接粘贴回 HQ2，也只得到 717 分、12 激活。名称匹配后，HQ2 按普通阵营筛选，未考虑战斗部队专属许可。Logray（wd）和特殊丘巴卡（vj）属于佣兵，黄金神 C-3PO（vv）的可用阵营数组为空。修改大小写、顺序或 `listlink` 都无法让这三张卡通过这一步。
+
+本站导出保留所有单位，提示只列出当前军表受影响的内容。使用 HQ2 时，在指挥官栏补回 Logray 和黄金神 C-3PO，在重型栏补回 Let the Wookiee Win 版丘巴卡。按导出提示恢复 Logray 的升级。若军表含 Brains and Brawn，补回丘巴卡后再检查这张指挥卡。上游修复匹配规则后应重新验证并移除相应提醒。
+
 ## 战斗部队名称
 
 2026-11-16 对照 [Legion HQ 战斗部队索引](https://legionhq2.com/static/js/471.f021ef23.chunk.js)，本地 15 个战斗部队全部建立 `data/tts-names.json.battleForces` 映射，包含标准名称、HQ ID 和本地所属势力 ID。运行时读取本地映射，不请求上游。

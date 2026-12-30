@@ -96,8 +96,8 @@ function openTransferDialog(operation) {
       try {
         if(parse||!parsed) {
           parsed=BuilderTransfer.parse(text.value);
-          if(!capTouched)cap.value=parsed.battlefieldDeck?.scenario==='recon'?'600':'1000';
         }
+        if(!capTouched)cap.value=(parsed.battlefieldDeck??parsed.battleFieldDeck)?.scenario==='recon'?'600':'1000';
         if(BuilderTransfer.detect(parsed)!==format.value)throw Error('内容属于'+(BuilderTransfer.detect(parsed)==='tts'?'TTS JSON格式':'原生 JSON格式')+'，请切换上方格式。');
         const now=new Date().toISOString();
         result=format.value==='tts'?BuilderTransfer.importTTS(parsed,data,uid,now,{pointsLimit:Number(cap.value),resolutions,factionId:faction.value})
@@ -138,7 +138,6 @@ function openTransferDialog(operation) {
     file.onchange=async()=>{try{
       if(!file.files[0])return;text.value=await file.files[0].text();parsed=BuilderTransfer.parse(text.value);resolutions={};
       format.value=BuilderTransfer.detect(parsed);
-      if(!capTouched)cap.value=parsed.battlefieldDeck?.scenario==='recon'?'600':'1000';
       preview();
     }catch(e){invalidate();report.replaceChildren();messages([e.message],'transfer-errors');}finally{file.value='';}};
     commit.onclick=()=>{
