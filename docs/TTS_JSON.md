@@ -8,15 +8,15 @@
 
 | TTS 字段 | 本地处理 |
 | --- | --- |
-| author | SWLArmyBuilderCN，注明实际生成工具 |
+| author | 固定为 `Legion HQ`，与 HQ2 的 TTS 导出样例一致 |
 | listname | 军表名称 |
 | points | 现有规则引擎计算的已用点数，不是上限 |
 | numActivations | 独立单位实例数量，合并显示的相同单位仍逐条导出 |
 | armyFaction | 义军 rebel、帝国 empire、共和国 republic、分离主义 separatist |
-| battleForce | 使用 battleForces 映射中的标准英文引用，独立于可编辑显示名称 |
+| battleForce | 选用战斗部队时紧跟 armyFaction，优先使用标准英文引用。普通阵营军表省略此字段 |
 | commandCards | 指挥卡英文引用；Standing Orders 输出一次 |
 | contingencies | 备用指挥卡；导入保留在 contingencyIds 中并可再次导出，当前无专门编辑界面 |
-| units | 单位英文名＋称号；upgrades 为实体升级卡英文名称数组 |
+| units | 单位英文名＋称号；upgrades 按装备槽位顺序列出实体升级卡英文名称 |
 | units[].loadout | 如有，保留在 ttsLoadout 中并再次导出；不模拟备用装备切换 |
 | battlefieldDeck.conditions | 优势卡 |
 | battlefieldDeck.deployment | 主要任务 |
@@ -30,7 +30,7 @@ TTS 没有分数上限。导入 standard 默认 1000，recon 默认 600，均可
 
 ## LegionHQ2 粘贴导入与亮树村
 
-LegionHQ2 导出时使用 `listname` 和 `battlefieldDeck`，其 Import JSON 读取 `title` 和 `battleFieldDeck`（大写 F）。本站导出时从同一份军表生成这两组字段，导入时优先读取标准 TTS 字段。两组字段不在军表中重复存储。
+本站按 LegionHQ2 的 TTS 导出格式写入 `listname` 和 `battlefieldDeck`。旧字段 `title` 和 `battleFieldDeck`（大写 F）仅在本站导入时兼容读取。已核对的 HQ2 网页版 Import JSON 仅读取这两个旧字段，直接粘贴标准导出文件时可能丢失军表名称和战场牌。
 
 2026-12-30 用 LegionHQ2 网页脚本（`main.4bcf86d5.js`、`7.286d03cc.chunk.js`）在本地浏览器复测。亮树村的 1000 分、15 激活样表经 HQ2 自己导出后直接粘贴回 HQ2，也只得到 717 分、12 激活。名称匹配后，HQ2 按普通阵营筛选，未考虑战斗部队专属许可。Logray（wd）和特殊丘巴卡（vj）属于佣兵，黄金神 C-3PO（vv）的可用阵营数组为空。修改大小写、顺序或 `listlink` 都无法让这三张卡通过这一步。
 

@@ -160,7 +160,8 @@ test('both supplied TTS examples resolve all names, preserve duplicates and ever
   assert.deepEqual(normalizedUnits(out.json.units),normalizedUnits(examples[i].units));
   assert.deepEqual(out.json.battlefieldDeck,examples[i].battlefieldDeck);
   assert.deepEqual([...out.json.commandCards].sort(),[...examples[i].commandCards].sort());
-  assert.equal(out.json.listlink,'');assert.equal(out.json.author,'SWLArmyBuilderCN');
+  assert.equal(out.json.listlink,'');assert.equal(out.json.author,'Legion HQ');
+  assert.deepEqual(Object.keys(out.json),Object.keys(examples[i]));
   assert.equal(out.json.points,RulesCore.validateArmy(army,data).effectivePoints);
   assert.equal(JSON.stringify(examples[i]),before);
  }
@@ -227,7 +228,31 @@ test('Bright Tree Village exports all three supplied HQ unit names and imports t
  assert.equal(data.defs.sourceUnits.find(n=>n.id==='15016').name.en,'C-3PO · Golden God');
  assert.deepEqual(data.units['mercenary-ewoks-c3po-golden'].rules.unavailableWith,['C-3PO']);
 });
-test('Bright Tree keeps all 15 activations, upgrades, commands and HQ2 import fields without a link',()=>{
+test('717-point Bright Tree export matches the Legion HQ TTS fields and upgrade order',()=>{
+ const hit='Hit the Dirt',slingers='Ewok Slingers',squad='Ewok Slinger Squad';
+ const expected={author:'Legion HQ',listname:'亮树村',points:717,numActivations:12,
+  armyFaction:'rebel',battleForce:'Bright Tree Village',
+  commandCards:['Log Traps','Arboreal Assault','No Time For Sorrows','Change of Plans','For the Tribe','Standing Orders'],
+  contingencies:[],units:[
+   unit('Han Solo Unorthodox General','Up Close and Personal','Tank Hunting Munitions'),
+   unit('Wicket Hero of Bright Tree','Forest Dwellers',hit),unit('Rebel Troopers',hit),unit('Rebel Troopers',hit),
+   ...Array.from({length:4},()=>unit('Ewok Skirmishers')),
+   unit(slingers,squad,'Ewok Trapper',hit),unit(slingers,squad,hit),unit(slingers,squad,hit),
+   unit('Leia Organa Fearless and Inventive',hit,'Prepared Supplies')],
+  battlefieldDeck:{conditions:['Advanced Intel','Cunning Deployment','Fortified Position'],
+   deployment:['Shifting Priorities','Recover the Research','Outflank'],
+   objective:['Surface Scan','Align the Relay','Retrieve the Data'],scenario:'standard'},listlink:''};
+ const {record,issues}=BuilderTransfer.importTTS({...expected,listlink:'https://legionhq2.com/list/example'},data,uid,now);
+ assert.deepEqual(issues,[]);assert.equal(record.army.armyId,18);
+ record.army.units[0].upgrades.reverse();
+ const before=structuredClone(record);
+ const out=BuilderTransfer.exportTTS(record,data);
+ assert.deepEqual(out.issues,[]);assert.deepEqual(out.warnings,[]);
+ assert.deepEqual(Object.keys(out.json),Object.keys(expected));
+ assert.deepEqual(out.json,expected);
+ assert.deepEqual(record,before);
+});
+test('Bright Tree keeps all 15 activations, upgrades and commands without a link',()=>{
  const hit='Hit the Dirt',slingers='Ewok Slingers',squad='Ewok Slinger Squad';
  const source={listname:'Bright Tree',armyFaction:'rebel',battleForce:'Bright Tree Village',points:1000,numActivations:15,
   units:[unit('Han Solo Unorthodox General','Tank Hunting Munitions','Up Close and Personal'),
@@ -248,11 +273,11 @@ test('Bright Tree keeps all 15 activations, upgrades, commands and HQ2 import fi
  assert.equal(json.battleForce,source.battleForce);assert.equal(json.armyFaction,'rebel');assert.equal(json.listlink,'');
  assert.deepEqual(normalizedUnits(json.units),normalizedUnits(source.units));
  assert.deepEqual(json.commandCards,source.commandCards);
- assert.equal(json.listname,source.listname);assert.equal(json.title,json.listname);
- assert.deepEqual(json.battlefieldDeck,source.battlefieldDeck);assert.deepEqual(json.battleFieldDeck,json.battlefieldDeck);
+ assert.equal(json.listname,source.listname);assert.deepEqual(json.battlefieldDeck,source.battlefieldDeck);
+ assert(!('title' in json));assert(!('battleFieldDeck' in json));
  assert.deepEqual(warnings,[]);
- const aliases=structuredClone(json);delete aliases.listname;delete aliases.battlefieldDeck;
- const again=BuilderTransfer.importTTS(aliases,data,uid,now);
+ const {listname,battlefieldDeck,...rest}=json;
+ const again=BuilderTransfer.importTTS({...rest,title:listname,battleFieldDeck:battlefieldDeck},data,uid,now);
  assert.deepEqual(again.issues,[]);assert.equal(again.record.name,source.listname);
  assert.deepEqual(again.record.army.deck,imported.record.army.deck);
 });

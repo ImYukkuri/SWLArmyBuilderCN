@@ -115,32 +115,32 @@ window.BuilderTransfer = (() => {
     const faction=BuilderLibrary.factionOf(army.armyId,data),factionCode=factionCodes[faction];
     if(!factionCode)issues.push('该势力没有已知的 TTS 代码。');
     if(faction===9)warnings.push('暗影集会的势力代码需在所用 TTS 模组版本中确认。');
-    const out={author:'SWLArmyBuilderCN',listname:record.name||'Untitled',
-      points:RulesCore.validateArmy(army,data).effectivePoints,numActivations:army.units.length,
-      armyFaction:factionCode||'',commandCards:[],contingencies:[],units:[],
-      battlefieldDeck:{conditions:[],deployment:[],objective:[],scenario:army.mode==='recon'?'recon':'standard'},listlink:''};
-    if(data.pkg.battleForces?.[army.armyId]) {
-      const ref=data.ttsNames?.battleForces?.[army.armyId];
-      if (ref?.armyFaction != null) out.armyFaction = ref.armyFaction;
-      out.battleForce=ref?.name||data.defs.armies.find(a=>a.id===army.armyId)?.name.en;
-      if(!ref)warnings.push('战斗部队英文引用未校对：'+(out.battleForce||army.armyId));
-      if(!out.battleForce)issues.push('战斗部队缺少英文名称');
+    const force=data.pkg.battleForces?.[army.armyId],ref=data.ttsNames?.battleForces?.[army.armyId];
+    let battleForce;
+    if(force||ref) {
+      battleForce=ref?.name||data.defs.armies.find(a=>a.id===Number(army.armyId))?.name.en||force?.name;
+      if(!ref?.name)warnings.push('战斗部队英文引用未校对：'+(battleForce||army.armyId));
+      if(!battleForce)issues.push('战斗部队缺少英文名称');
     }
+    // Match the Legion HQ TTS schema. Legacy aliases are accepted only on import.
+    const out={author:'Legion HQ',listname:record.name||'Untitled',
+      points:RulesCore.validateArmy(army,data).effectivePoints,numActivations:army.units.length,
+      armyFaction:ref?.armyFaction??factionCode??'',...(battleForce?{battleForce}:{}),
+      commandCards:[],contingencies:[],units:[],
+      battlefieldDeck:{conditions:[],deployment:[],objective:[],scenario:army.mode==='recon'?'recon':'standard'},listlink:''};
     const command=id=>data.defs.commands.find(c=>String(c.id)===String(id));
     for(const id of army.commandIds.filter(Boolean))out.commandCards.push(name('commands',command(id),'指挥卡 '+id));
     out.commandCards=out.commandCards.filter(n=>n!=='Standing Orders');out.commandCards.push('Standing Orders');
     for(const id of army.contingencyIds||[])out.contingencies.push(name('commands',command(id),'备用指挥卡 '+id));
     for(const [i,inst]of army.units.entries()) {
       const u=data.units[inst.unitId], row={name:name('units',u,'单位 '+(i+1)),upgrades:[]};
-      for(const ch of inst.upgrades)row.upgrades.push(name('upgrades',data.upgrades[ch.upgradeId],'单位 '+(i+1)+' 升级 '+ch.upgradeId,u));
+      for(const ch of [...inst.upgrades].sort((a,b)=>a.slotIndex-b.slotIndex))
+        row.upgrades.push(name('upgrades',data.upgrades[ch.upgradeId],'单位 '+(i+1)+' 升级 '+ch.upgradeId,u));
       if(inst.ttsLoadout?.length)row.loadout=[...inst.ttsLoadout];
       out.units.push(row);
     }
     for(const [external,internal]of Object.entries(deckKeys))for(const id of BuilderLibrary.normalizeDeck(army.deck)[internal])
       out.battlefieldDeck[external].push(name('battle',catalogs(data).battle.find(c=>c.id===id),'任务卡 '+id));
-    // HQ2's Import JSON reads different keys from those written by its TTS exporter.
-    out.title=out.listname;
-    out.battleFieldDeck=out.battlefieldDeck;
     if(army.units.some(u=>u.upgrades.some(c=>c.face==='back'||c.face==='both')))
       warnings.push('TTS 仅记录实体卡名称；反面／双面显示状态不会写入，重新导入时默认正面。');
     if(army.pointsLimit!==(army.mode==='recon'?600:1000))warnings.push('TTS 不保存自定义分数上限；请用原生 JSON 保留。');
